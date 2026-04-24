@@ -5,4 +5,5 @@ export type Game = {
   desc: string;
   href: string;
   badge: string;
+  difficulty: string;
 };

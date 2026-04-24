@@ -5,7 +5,8 @@
     "title": "شطرنج",
     "desc": "حریف فرضی، حرکت‌های قانونی کامل، کیش و مات",
     "href": "/games/chess",
-    "badge": "استراتژیک"
+    "badge": "استراتژیک",
+    "difficulty": "hard"
   },
   {
     "id": 2,
@@ -13,7 +14,8 @@
     "title": "اسم فامیل",
     "desc": "۶ دسته، حروف تصادفی، امتیازدهی حافظه",
     "href": "/games/namegame",
-    "badge": "کلمات"
+    "badge": "کلمات",
+    "difficulty": "easy"
   },
   {
     "id": 3,
@@ -21,7 +23,8 @@
     "title": "دوز هوشمند",
     "desc": "دو نفره، آمار برد، انیمیشن روان",
     "href": "/games/tictactoe",
-    "badge": "دو بازیکن"
+    "badge": "دو بازیکن",
+    "difficulty": "easy"
   },
   {
     "id": 4,
@@ -29,7 +32,8 @@
     "title": "حدس عدد",
     "desc": "حدس بزن، رکورد بزن، محدوده داینامیک",
     "href": "/games/guessnumber",
-    "badge": "معمای اعداد"
+    "badge": "معمای اعداد",
+    "difficulty": "medium"
   },
   {
     "id": 5,
@@ -37,7 +41,8 @@
     "title": "۲۱ هجری",
     "desc": "بازی ورق با دیلر، استراتژی، برد و باخت",
     "href": "/games/blackjack",
-    "badge": "بلک‌جک ساده"
+    "badge": "بلک‌جک ساده",
+    "difficulty": "medium"
   },
   {
     "id": 6,
@@ -45,6 +50,7 @@
     "title": "سودوکو",
     "desc": "۳ سطح دشواری، حل معمای اعداد",
     "href": "/games/sudoku",
-    "badge": "آسان · متوسط · سخت"
+    "badge": "آسان · متوسط · سخت",
+    "difficulty": "hard"
   }
 ]
