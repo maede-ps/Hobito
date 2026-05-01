@@ -36,49 +36,23 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="rounded-[2.2rem] border border-blue-200/15 bg-white/[0.07] p-5 shadow-2xl shadow-black/40 backdrop-blur-2xl sm:p-7">
+        <section className="rounded-[2.2rem] border border-blue-200/15 bg-white/[0.07] p-5 text-center shadow-2xl shadow-black/40 backdrop-blur-2xl sm:p-7">
           <div className="mb-7 text-center">
             <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-3xl bg-blue-500/15 text-3xl">
               🎮
             </div>
-            <h2 className="text-3xl font-black">ورود بازیکن</h2>
-            <p className="mt-2 text-sm text-slate-400">یک پروفایل سبک برای شروع بازی‌ها</p>
+            <h2 className="text-3xl font-black">شروع بازی‌ها</h2>
+            <p className="mt-2 text-sm text-slate-400">
+              مستقیم وارد لیست بازی‌ها شو و بازی چهارم، حدس عدد، را هم امتحان کن.
+            </p>
           </div>
 
-          <form className="grid gap-4">
-            <label className="grid gap-2">
-              <span className="text-sm font-bold text-slate-300">نام بازیکن</span>
-              <input
-                type="text"
-                placeholder="مثلا: ماهان"
-                className="rounded-2xl border border-white/10 bg-black/25 px-5 py-4 text-white outline-none transition placeholder:text-slate-600 focus:border-blue-300/70"
-              />
-            </label>
-
-            <label className="grid gap-2">
-              <span className="text-sm font-bold text-slate-300">رمز عبور</span>
-              <input
-                type="password"
-                placeholder="••••••••"
-                className="rounded-2xl border border-white/10 bg-black/25 px-5 py-4 text-white outline-none transition placeholder:text-slate-600 focus:border-blue-300/70"
-              />
-            </label>
-
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-black/20 px-4 py-3 text-sm text-slate-300">
-              <label className="flex items-center gap-2">
-                <input type="checkbox" className="h-4 w-4 accent-blue-500" defaultChecked />
-                ذخیره ورود
-              </label>
-              <span className="text-blue-200">حالت مهمان فعال است</span>
-            </div>
-
-            <Link
-              href="/games"
-              className="mt-2 rounded-full bg-blue-600 px-6 py-4 text-center text-lg font-black shadow-xl shadow-blue-950/35 transition hover:bg-blue-500"
-            >
-              ورود به بازی‌ها
-            </Link>
-          </form>
+          <Link
+            href="/games"
+            className="inline-flex rounded-full bg-blue-600 px-8 py-4 text-center text-lg font-black shadow-xl shadow-blue-950/35 transition hover:bg-blue-500"
+          >
+            رفتن به بازی‌ها
+          </Link>
         </section>
       </div>
     </main>
