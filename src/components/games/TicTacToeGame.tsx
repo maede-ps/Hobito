@@ -2,9 +2,6 @@
 
 import { useMemo, useState } from "react";
 
-type Player = "X" | "O";
-type Cell = Player | null;
-
 const winPatterns = [
   [0, 1, 2],
   [3, 4, 5],
@@ -16,7 +13,7 @@ const winPatterns = [
   [2, 4, 6],
 ];
 
-function findWinner(board: Cell[]) {
+function findWinner(board: TicTacToeCell[]) {
   for (const [a, b, c] of winPatterns) {
     if (board[a] && board[a] === board[b] && board[a] === board[c]) {
       return board[a];
@@ -27,8 +24,8 @@ function findWinner(board: Cell[]) {
 }
 
 export default function TicTacToeGame() {
-  const [board, setBoard] = useState<Cell[]>(Array(9).fill(null));
-  const [currentPlayer, setCurrentPlayer] = useState<Player>("X");
+  const [board, setBoard] = useState<TicTacToeCell[]>(Array(9).fill(null));
+  const [currentPlayer, setCurrentPlayer] = useState<TicTacToePlayer>("X");
   const [scores, setScores] = useState({ X: 0, O: 0, draws: 0 });
   const winner = useMemo(() => findWinner(board), [board]);
 

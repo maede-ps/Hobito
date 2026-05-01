@@ -2,21 +2,18 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Game } from "../types";
-
-type Difficulty = "all" | "easy" | "medium" | "hard";
 
 function DifficultyFilter({
   value,
   onChange,
 }: {
-  value: Difficulty;
-  onChange: (value: Difficulty) => void;
+  value: GameDifficultyFilter;
+  onChange: (value: GameDifficultyFilter) => void;
 }) {
   return (
     <select
       value={value}
-      onChange={(e) => onChange(e.target.value as Difficulty)}
+      onChange={(e) => onChange(e.target.value as GameDifficultyFilter)}
       className="px-4 py-3 rounded-full bg-white/5 border border-white/10 text-sm text-white focus:border-blue-500 focus:outline-none"
     >
       <option value="all">همه سختی‌ها</option>
@@ -29,7 +26,7 @@ function DifficultyFilter({
 
 export default function GamesClient({ games }: { games: Game[] }) {
   const [query, setQuery] = useState("");
-  const [difficulty, setDifficulty] = useState<Difficulty>("all");
+  const [difficulty, setDifficulty] = useState<GameDifficultyFilter>("all");
 
   const filteredGames = useMemo(() => {
     return games.filter((game) => {

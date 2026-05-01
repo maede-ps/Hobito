@@ -2,12 +2,6 @@
 
 import { FormEvent, useEffect, useState } from "react";
 
-type HistoryItem = {
-  guess: number;
-  hint: string;
-  correct: boolean;
-};
-
 function makeSecretNumber() {
   return Math.floor(Math.random() * 100) + 1;
 }
@@ -22,7 +16,7 @@ export default function GuessNumber() {
   const [maxLimit, setMaxLimit] = useState(100);
   const [message, setMessage] = useState("یک عدد بین ۱ تا ۱۰۰ حدس بزن!");
   const [messageColor, setMessageColor] = useState("#5f8bff");
-  const [history, setHistory] = useState<HistoryItem[]>([]);
+  const [history, setHistory] = useState<GuessHistoryItem[]>([]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {

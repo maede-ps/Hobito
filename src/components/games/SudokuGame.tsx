@@ -2,11 +2,7 @@
 
 import { useMemo, useState } from "react";
 
-type Difficulty = "easy" | "medium" | "hard";
-type Board = number[][];
-type Cell = { row: number; col: number } | null;
-
-const puzzles: Record<Difficulty, Board> = {
+const puzzles: Record<SudokuDifficulty, SudokuBoard> = {
   easy: [
     [5, 3, 0, 0, 7, 0, 0, 0, 0],
     [6, 0, 0, 1, 9, 5, 0, 0, 0],
@@ -42,17 +38,17 @@ const puzzles: Record<Difficulty, Board> = {
   ],
 };
 
-const difficultyLabels: Record<Difficulty, string> = {
+const difficultyLabels: Record<SudokuDifficulty, string> = {
   easy: "آسان",
   medium: "متوسط",
   hard: "سخت",
 };
 
-function copyBoard(board: Board) {
+function copyBoard(board: SudokuBoard) {
   return board.map((row) => [...row]);
 }
 
-function isValid(board: Board, row: number, col: number, num: number) {
+function isValid(board: SudokuBoard, row: number, col: number, num: number) {
   for (let index = 0; index < 9; index++) {
     if (board[row][index] === num) return false;
     if (board[index][col] === num) return false;
@@ -65,7 +61,7 @@ function isValid(board: Board, row: number, col: number, num: number) {
   return true;
 }
 
-function solveSudoku(board: Board) {
+function solveSudoku(board: SudokuBoard) {
   const solved = copyBoard(board);
 
   function solve() {
@@ -92,21 +88,21 @@ function solveSudoku(board: Board) {
   return solved;
 }
 
-function makeGiven(board: Board) {
+function makeGiven(board: SudokuBoard) {
   return board.map((row) => row.map((value) => value !== 0));
 }
 
 export default function SudokuGame() {
-  const [difficulty, setDifficulty] = useState<Difficulty>("medium");
+  const [difficulty, setDifficulty] = useState<SudokuDifficulty>("medium");
   const [board, setBoard] = useState(() => copyBoard(puzzles.medium));
-  const [selectedCell, setSelectedCell] = useState<Cell>(null);
+  const [selectedCell, setSelectedCell] = useState<SudokuCell>(null);
   const [status, setStatus] = useState(
     "حالت متوسط - خانه‌های زرد قابل تغییر نیستند.",
   );
   const solution = useMemo(() => solveSudoku(puzzles[difficulty]), [difficulty]);
   const given = useMemo(() => makeGiven(puzzles[difficulty]), [difficulty]);
 
-  function loadPuzzle(nextDifficulty: Difficulty) {
+  function loadPuzzle(nextDifficulty: SudokuDifficulty) {
     setDifficulty(nextDifficulty);
     setBoard(copyBoard(puzzles[nextDifficulty]));
     setSelectedCell(null);
@@ -118,7 +114,7 @@ export default function SudokuGame() {
     setSelectedCell({ row, col });
   }
 
-  function checkWin(nextBoard: Board) {
+  function checkWin(nextBoard: SudokuBoard) {
     const isComplete = nextBoard.every((row, rowIndex) =>
       row.every((value, colIndex) => value === solution[rowIndex][colIndex]),
     );
@@ -159,7 +155,7 @@ export default function SudokuGame() {
       </h2>
 
       <div className="mt-5 flex flex-wrap justify-center gap-2">
-        {(["easy", "medium", "hard"] as Difficulty[]).map((item) => (
+        {(["easy", "medium", "hard"] as SudokuDifficulty[]).map((item) => (
           <button
             key={item}
             type="button"

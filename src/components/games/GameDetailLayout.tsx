@@ -1,20 +1,4 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
-
-type Stat = {
-  label: string;
-  value: string;
-};
-
-type GameDetailLayoutProps = {
-  title: string;
-  kicker: string;
-  description: string;
-  icon: string;
-  badge: string;
-  stats: Stat[];
-  children: ReactNode;
-};
 
 export default function GameDetailLayout({
   title,

@@ -2,11 +2,6 @@
 
 import { useState } from "react";
 
-type Side = "white" | "black";
-type Move = { row: number; col: number };
-type Board = string[][];
-type Selection = { row: number; col: number } | null;
-
 const piecesMap: Record<string, string> = {
   r: "♜",
   n: "♞",
@@ -22,7 +17,7 @@ const piecesMap: Record<string, string> = {
   P: "♙",
 };
 
-const initialBoard: Board = [
+const initialBoard: ChessBoard = [
   ["r", "n", "b", "q", "k", "b", "n", "r"],
   ["p", "p", "p", "p", "p", "p", "p", "p"],
   ["", "", "", "", "", "", "", ""],
@@ -33,7 +28,7 @@ const initialBoard: Board = [
   ["R", "N", "B", "Q", "K", "B", "N", "R"],
 ];
 
-function copyBoard(board: Board) {
+function copyBoard(board: ChessBoard) {
   return board.map((row) => [...row]);
 }
 
@@ -45,8 +40,8 @@ function isPieceWhite(piece: string) {
   return piece === piece.toUpperCase();
 }
 
-function getPawnMoves(row: number, col: number, piece: string, board: Board) {
-  const moves: Move[] = [];
+function getPawnMoves(row: number, col: number, piece: string, board: ChessBoard) {
+  const moves: ChessMove[] = [];
   const direction = piece === "P" ? -1 : 1;
   const startRow = piece === "P" ? 6 : 1;
   const forward = row + direction;
@@ -72,7 +67,7 @@ function getPawnMoves(row: number, col: number, piece: string, board: Board) {
   return moves;
 }
 
-function getKnightMoves(row: number, col: number, piece: string, board: Board) {
+function getKnightMoves(row: number, col: number, piece: string, board: ChessBoard) {
   const offsets = [
     [-2, -1],
     [-2, 1],
@@ -84,7 +79,7 @@ function getKnightMoves(row: number, col: number, piece: string, board: Board) {
     [2, 1],
   ];
 
-  return offsets.reduce<Move[]>((moves, [dr, dc]) => {
+  return offsets.reduce<ChessMove[]>((moves, [dr, dc]) => {
     const targetRow = row + dr;
     const targetCol = col + dc;
     if (!inside(targetRow, targetCol)) return moves;
@@ -100,10 +95,10 @@ function getLineMoves(
   row: number,
   col: number,
   piece: string,
-  board: Board,
+  board: ChessBoard,
   directions: number[][],
 ) {
-  const moves: Move[] = [];
+  const moves: ChessMove[] = [];
 
   for (const [dr, dc] of directions) {
     for (let step = 1; step <= 7; step += 1) {
@@ -125,8 +120,8 @@ function getLineMoves(
   return moves;
 }
 
-function getKingMoves(row: number, col: number, piece: string, board: Board) {
-  const moves: Move[] = [];
+function getKingMoves(row: number, col: number, piece: string, board: ChessBoard) {
+  const moves: ChessMove[] = [];
   for (let dr = -1; dr <= 1; dr += 1) {
     for (let dc = -1; dc <= 1; dc += 1) {
       if (dr === 0 && dc === 0) continue;
@@ -142,7 +137,7 @@ function getKingMoves(row: number, col: number, piece: string, board: Board) {
   return moves;
 }
 
-function getPieceMoves(row: number, col: number, piece: string, board: Board) {
+function getPieceMoves(row: number, col: number, piece: string, board: ChessBoard) {
   const lower = piece.toLowerCase();
   if (lower === "p") return getPawnMoves(row, col, piece, board);
   if (lower === "n") return getKnightMoves(row, col, piece, board);
@@ -178,7 +173,7 @@ function getPieceMoves(row: number, col: number, piece: string, board: Board) {
   return [];
 }
 
-function findKing(board: Board, sideWhite: boolean) {
+function findKing(board: ChessBoard, sideWhite: boolean) {
   const king = sideWhite ? "K" : "k";
   for (let row = 0; row < 8; row += 1) {
     for (let col = 0; col < 8; col += 1) {
@@ -188,7 +183,7 @@ function findKing(board: Board, sideWhite: boolean) {
   return null;
 }
 
-function isSquareAttacked(board: Board, row: number, col: number, byWhite: boolean) {
+function isSquareAttacked(board: ChessBoard, row: number, col: number, byWhite: boolean) {
   for (let pieceRow = 0; pieceRow < 8; pieceRow += 1) {
     for (let pieceCol = 0; pieceCol < 8; pieceCol += 1) {
       const piece = board[pieceRow][pieceCol];
@@ -203,7 +198,7 @@ function isSquareAttacked(board: Board, row: number, col: number, byWhite: boole
 }
 
 function isKingSafeAfterMove(
-  board: Board,
+  board: ChessBoard,
   fromRow: number,
   fromCol: number,
   toRow: number,
@@ -217,7 +212,7 @@ function isKingSafeAfterMove(
   return king ? !isSquareAttacked(nextBoard, king.row, king.col, !sideWhite) : true;
 }
 
-function getValidMovesForPieceAt(row: number, col: number, board: Board, side: Side) {
+function getValidMovesForPieceAt(row: number, col: number, board: ChessBoard, side: ChessSide) {
   const piece = board[row][col];
   if (!piece || isPieceWhite(piece) !== (side === "white")) return [];
 
@@ -226,8 +221,8 @@ function getValidMovesForPieceAt(row: number, col: number, board: Board, side: S
   );
 }
 
-function getAllValidMoves(board: Board, side: Side) {
-  const moves: { from: Move; to: Move }[] = [];
+function getAllValidMoves(board: ChessBoard, side: ChessSide) {
+  const moves: { from: ChessMove; to: ChessMove }[] = [];
 
   for (let row = 0; row < 8; row += 1) {
     for (let col = 0; col < 8; col += 1) {
@@ -240,7 +235,7 @@ function getAllValidMoves(board: Board, side: Side) {
   return moves;
 }
 
-function movePiece(board: Board, from: Move, to: Move) {
+function movePiece(board: ChessBoard, from: ChessMove, to: ChessMove) {
   const nextBoard = copyBoard(board);
   nextBoard[to.row][to.col] = nextBoard[from.row][from.col];
   nextBoard[from.row][from.col] = "";
@@ -251,7 +246,7 @@ function movePiece(board: Board, from: Move, to: Move) {
   return nextBoard;
 }
 
-function getStatus(board: Board, side: Side) {
+function getStatus(board: ChessBoard, side: ChessSide) {
   const moves = getAllValidMoves(board, side);
   if (moves.length > 0) {
     return { gameOver: false, text: `نوبت: ${side === "white" ? "سفید ♔" : "سیاه ♚"}` };
@@ -269,10 +264,10 @@ function getStatus(board: Board, side: Side) {
 }
 
 export default function ChessGame() {
-  const [board, setBoard] = useState<Board>(() => copyBoard(initialBoard));
-  const [turn, setTurn] = useState<Side>("white");
-  const [selected, setSelected] = useState<Selection>(null);
-  const [validMoves, setValidMoves] = useState<Move[]>([]);
+  const [board, setBoard] = useState<ChessBoard>(() => copyBoard(initialBoard));
+  const [turn, setTurn] = useState<ChessSide>("white");
+  const [selected, setSelected] = useState<ChessSelection>(null);
+  const [validMoves, setValidMoves] = useState<ChessMove[]>([]);
   const [status, setStatus] = useState("نوبت: سفید ♔");
   const [gameOver, setGameOver] = useState(false);
 
@@ -285,7 +280,7 @@ export default function ChessGame() {
     setGameOver(false);
   }
 
-  function runComputerMove(nextBoard: Board) {
+  function runComputerMove(nextBoard: ChessBoard) {
     window.setTimeout(() => {
       const moves = getAllValidMoves(nextBoard, "black");
       if (moves.length === 0) {
