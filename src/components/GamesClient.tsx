@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Game } from "../../types";
+import { Game } from "../types";
 
 type Difficulty = "all" | "easy" | "medium" | "hard";
 

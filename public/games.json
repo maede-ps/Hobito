@@ -36,15 +36,6 @@
     "difficulty": "medium"
   },
   {
-    "id": 5,
-    "icon": "🃟🎲",
-    "title": "۲۱ هجری",
-    "desc": "بازی ورق با دیلر، استراتژی، برد و باخت",
-    "href": "/games/blackjack",
-    "badge": "بلک‌جک ساده",
-    "difficulty": "medium"
-  },
-  {
     "id": 6,
     "icon": "🧩🔢",
     "title": "سودوکو",

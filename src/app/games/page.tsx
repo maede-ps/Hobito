@@ -1,6 +1,6 @@
 import { readFile } from "fs/promises";
 import path from "path";
-import { Game } from "../../../types";
+import { Game } from "../../types";
 import GamesClient from "@/components/GamesClient";
 async function getGames(): Promise<Game[]> {
   const filePath = path.join(process.cwd(), "public", "games.json");
