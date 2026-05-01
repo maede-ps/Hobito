@@ -29,6 +29,10 @@ declare global {
     children: ReactNode;
   };
 
+  type ProvidersProps = {
+    children: ReactNode;
+  };
+
   type GuessHistoryItem = {
     guess: number;
     hint: string;
