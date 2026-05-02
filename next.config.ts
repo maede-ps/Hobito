@@ -1,7 +1,8 @@
-import type { NextConfig } from "next";
-
-const nextConfig: NextConfig = {
-  /* config options here */
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  turbopack: {
+    root: "/home/maede-ps/projects/hobito",
+  },
 };
 
-export default nextConfig;
+module.exports = nextConfig;
