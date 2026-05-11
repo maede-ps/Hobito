@@ -27,8 +27,10 @@ export default function GameDetailLayout({
 
           <div className="grid gap-6 lg:grid-cols-[1fr_360px] lg:items-end">
             <div>
-              <p className="mb-3 text-sm font-semibold text-blue-200">{kicker}</p>
-              <h1 className="text-4xl font-black leading-tight tracking-normal text-transparent [background:linear-gradient(145deg,#f7fbff,#b8ceff)] [-webkit-background-clip:text] [background-clip:text] sm:text-5xl">
+              <p className="mb-3 text-sm font-semibold text-blue-200">
+                {kicker}
+              </p>
+              <h1 className="text-4xl font-black leading-tight tracking-normal text-transparent  [-webkit-background-clip:text] [background-clip:text] sm:text-5xl">
                 {icon} {title}
               </h1>
               <p className="mt-4 max-w-3xl text-base leading-8 text-slate-300">
@@ -43,7 +45,9 @@ export default function GameDetailLayout({
                   className="rounded-2xl bg-white/[0.055] px-3 py-4 text-center"
                 >
                   <div className="text-xs text-slate-400">{stat.label}</div>
-                  <div className="mt-1 text-sm font-bold text-blue-100">{stat.value}</div>
+                  <div className="mt-1 text-sm font-bold text-blue-100">
+                    {stat.value}
+                  </div>
                 </div>
               ))}
             </div>

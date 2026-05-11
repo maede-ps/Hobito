@@ -99,14 +99,19 @@ export default function SudokuGame() {
   const [status, setStatus] = useState(
     "حالت متوسط - خانه‌های زرد قابل تغییر نیستند.",
   );
-  const solution = useMemo(() => solveSudoku(puzzles[difficulty]), [difficulty]);
+  const solution = useMemo(
+    () => solveSudoku(puzzles[difficulty]),
+    [difficulty],
+  );
   const given = useMemo(() => makeGiven(puzzles[difficulty]), [difficulty]);
 
   function loadPuzzle(nextDifficulty: SudokuDifficulty) {
     setDifficulty(nextDifficulty);
     setBoard(copyBoard(puzzles[nextDifficulty]));
     setSelectedCell(null);
-    setStatus(`حالت ${difficultyLabels[nextDifficulty]} - خانه‌های زرد قابل تغییر نیستند.`);
+    setStatus(
+      `حالت ${difficultyLabels[nextDifficulty]} - خانه‌های زرد قابل تغییر نیستند.`,
+    );
   }
 
   function selectCell(row: number, col: number) {
@@ -150,7 +155,7 @@ export default function SudokuGame() {
 
   return (
     <section className="mx-auto w-full max-w-2xl rounded-[2rem] border border-[#3a5280] bg-[#0a0e1ccc] p-5 shadow-2xl shadow-black/45 backdrop-blur-2xl sm:p-7">
-      <h2 className="text-center text-3xl font-black text-transparent [background:linear-gradient(135deg,#eef4ff,#b8ceff)] [-webkit-background-clip:text] [background-clip:text]">
+      <h2 className="text-center text-3xl font-black text-transparent [-webkit-background-clip:text] [background-clip:text]">
         🧩 سودوکو · مینیمال
       </h2>
 

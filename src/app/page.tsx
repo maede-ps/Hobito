@@ -11,7 +11,7 @@ export default function HomePage() {
           <p className="mb-5 inline-flex rounded-full border border-blue-200/15 bg-white/[0.06] px-4 py-2 text-sm font-semibold text-blue-100 backdrop-blur">
             Hobito Gamekade
           </p>
-          <h1 className="max-w-3xl text-5xl font-black leading-[1.25] tracking-normal text-transparent [background:linear-gradient(145deg,#f8fbff,#a9c4ff)] [-webkit-background-clip:text] [background-clip:text] md:text-7xl">
+          <h1 className="max-w-3xl text-5xl font-black leading-[1.25] tracking-normal  [-webkit-background-clip:text] [background-clip:text] md:text-7xl">
             ورود به بازیدون با حال‌وهوای گیم‌کده
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-9 text-slate-300">
@@ -43,7 +43,8 @@ export default function HomePage() {
             </div>
             <h2 className="text-3xl font-black">شروع بازی‌ها</h2>
             <p className="mt-2 text-sm text-slate-400">
-              مستقیم وارد لیست بازی‌ها شو و بازی چهارم، حدس عدد، را هم امتحان کن.
+              مستقیم وارد لیست بازی‌ها شو و بازی چهارم، حدس عدد، را هم امتحان
+              کن.
             </p>
           </div>
 
