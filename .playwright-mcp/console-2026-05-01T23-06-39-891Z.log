@@ -1,5 +1,0 @@
-[ 3017843ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/05w9_next_dist_04sc5oc._.js:2431
-[ 3018432ms] [LOG] [Fast Refresh] done in 420ms @ http://localhost:3000/_next/static/chunks/05w9_next_dist_04sc5oc._.js:2431
-[ 3259973ms] [ERROR] Failed to load resource: net::ERR_TIMED_OUT @ https://cdn.jsdelivr.net/gh/rastikerdar/vazir-font@v30.1.0/dist/font-face.css:0
-[ 3259984ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:3000/_next/static/chunks/05w9_next_dist_04sc5oc._.js:2431
-[ 3260021ms] [LOG] [HMR] connected @ http://localhost:3000/_next/static/chunks/05w9_next_dist_04sc5oc._.js:2431
