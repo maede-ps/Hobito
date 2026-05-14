@@ -9,20 +9,19 @@ export default function HomePage() {
           <div className="absolute left-16 top-0 h-24 w-24 rounded-[2rem] border border-cyan-200/10 rotate-12" />
 
           <p className="mb-5 inline-flex rounded-full border border-blue-200/15 bg-white/[0.06] px-4 py-2 text-sm font-semibold text-blue-100 backdrop-blur">
-            Hobito Gamekade
+            Hobito
           </p>
-          <h1 className="max-w-3xl text-5xl font-black leading-[1.25] tracking-normal text-transparent [background:linear-gradient(145deg,#f8fbff,#a9c4ff)] [-webkit-background-clip:text] [background-clip:text] md:text-7xl">
-            ورود به بازیدون با حال‌وهوای گیم‌کده
+          <h1 className="max-w-3xl text-5xl font-black leading-[1.25] tracking-normal md:text-7xl">
+            بازی‌ها و لینک‌های کاربردی در یک جا
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-9 text-slate-300">
-            صفحه ورود برای دسترسی سریع به بازی‌ها، جستجو، فیلتر و صفحات اختصاصی
-            شطرنج، دوز و اسم فامیل با UI دارک و فارسی.
+            هم بازی کن، هم لینک‌های مفید پیدا کن — با UI دارک و فارسی.
           </p>
 
           <div className="mt-8 grid max-w-2xl gap-3 sm:grid-cols-3">
             {[
-              ["۳", "صفحه بازی آماده"],
               ["۶", "بازی در لیست"],
+              ["🔗", "هاب لینک‌ها"],
               ["RTL", "طراحی فارسی"],
             ].map(([value, label]) => (
               <div
@@ -36,22 +35,39 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="rounded-[2.2rem] border border-blue-200/15 bg-white/[0.07] p-5 text-center shadow-2xl shadow-black/40 backdrop-blur-2xl sm:p-7">
-          <div className="mb-7 text-center">
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-3xl bg-blue-500/15 text-3xl">
-              🎮
-            </div>
-            <h2 className="text-3xl font-black">شروع بازی‌ها</h2>
-            <p className="mt-2 text-sm text-slate-400">
-              مستقیم وارد لیست بازی‌ها شو و بازی چهارم، حدس عدد، را هم امتحان کن.
-            </p>
-          </div>
-
+        <section className="rounded-[2.2rem] border border-blue-200/15 bg-white/[0.07] p-5 shadow-2xl shadow-black/40 backdrop-blur-2xl sm:p-7 flex flex-col gap-4">
+          {/* Games card */}
           <Link
             href="/games"
-            className="inline-flex rounded-full bg-blue-600 px-8 py-4 text-center text-lg font-black shadow-xl shadow-blue-950/35 transition hover:bg-blue-500"
+            className="group flex items-center gap-4 rounded-2xl border border-blue-400/20 bg-blue-500/10 p-5 transition hover:bg-blue-500/20 hover:border-blue-400/40"
           >
-            رفتن به بازی‌ها
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-blue-500/20 text-3xl">
+              🎮
+            </div>
+            <div className="flex-1">
+              <div className="text-lg font-black">بازیدون</div>
+              <div className="text-sm text-slate-400">شطرنج، دوز، اسم فامیل، حدس عدد و بیشتر</div>
+            </div>
+            <svg className="w-5 h-5 text-blue-400 opacity-60 group-hover:opacity-100 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+            </svg>
+          </Link>
+
+          {/* Links hub card */}
+          <Link
+            href="/links"
+            className="group flex items-center gap-4 rounded-2xl border border-rose-400/20 bg-rose-500/10 p-5 transition hover:bg-rose-500/20 hover:border-rose-400/40"
+          >
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-rose-500/20 text-3xl">
+              🔗
+            </div>
+            <div className="flex-1">
+              <div className="text-lg font-black">لینکدون</div>
+              <div className="text-sm text-slate-400">مجموعه لینک‌های کاربردی دسته‌بندی‌شده</div>
+            </div>
+            <svg className="w-5 h-5 text-rose-400 opacity-60 group-hover:opacity-100 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+            </svg>
           </Link>
         </section>
       </div>

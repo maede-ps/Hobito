@@ -48,7 +48,11 @@ export default function GuessNumber() {
     }
 
     const numericGuess = Number(guess);
-    if (!Number.isInteger(numericGuess) || numericGuess < 1 || numericGuess > 100) {
+    if (
+      !Number.isInteger(numericGuess) ||
+      numericGuess < 1 ||
+      numericGuess > 100
+    ) {
       setMessage("لطفاً یک عدد معتبر بین ۱ تا ۱۰۰ وارد کن!");
       return;
     }
@@ -96,7 +100,7 @@ export default function GuessNumber() {
   return (
     <section className="mx-auto w-full max-w-xl rounded-[2rem] border border-blue-300/30 bg-[#0c101cbf] p-5 shadow-2xl shadow-black/50 backdrop-blur-2xl sm:p-8">
       <div className="text-center">
-        <h2 className="text-3xl font-black leading-tight text-transparent [background:linear-gradient(145deg,#eef4ff,#bdd4ff)] [-webkit-background-clip:text] [background-clip:text]">
+        <h2 className="text-3xl font-black leading-tight text-transparent [-webkit-background-clip:text] [background-clip:text]">
           🔢 حدس عدد مخفی
         </h2>
         <p className="mt-2 text-sm text-slate-400">
@@ -112,7 +116,10 @@ export default function GuessNumber() {
         {gameOver ? `🔓 عدد مخفی: ${secretNumber}` : "❓ ❓ ❓"}
       </div>
 
-      <form onSubmit={submitGuess} className="mt-5 flex flex-col gap-3 sm:flex-row">
+      <form
+        onSubmit={submitGuess}
+        className="mt-5 flex flex-col gap-3 sm:flex-row"
+      >
         <input
           type="number"
           min={1}
