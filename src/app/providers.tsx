@@ -1,5 +1,7 @@
 "use client";
 
+import { LinksProvider } from "@/contexts/LinksContext";
+
 export default function Providers({ children }: ProvidersProps) {
-  return children;
+  return <LinksProvider>{children}</LinksProvider>;
 }

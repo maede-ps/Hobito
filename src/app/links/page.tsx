@@ -3,39 +3,12 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import linksData from "../../../public/links.json";
+import { type LinkItem, useLinks } from "@/contexts/LinksContext";
 
 const PRIMARY = "#e11d48";
 
-type LinkItem = {
-  id: string;
-  category_id: string;
-  title: string;
-  url: string;
-  icon?: string;
-  sort_order?: number;
-};
-
-const categoryMeta: Record<string, { name: string; icon: string; color: string }> = {
-  c02: { name: "موسیقی", icon: "♪", color: "#7c3aed" },
-};
-
-const links = (linksData as LinkItem[]).toSorted(
-  (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0) || a.title.localeCompare(b.title, "fa"),
-);
-
-const categories = Object.entries(
-  links.reduce<Record<string, LinkItem[]>>((groups, link) => {
-    groups[link.category_id] = [...(groups[link.category_id] ?? []), link];
-    return groups;
-  }, {}),
-).map(([id, categoryLinks]) => ({
-  id,
-  ...(categoryMeta[id] ?? { name: "دسته‌بندی", icon: "#", color: PRIMARY }),
-  links: categoryLinks,
-}));
-
 export default function LinksPage() {
+  const { categories } = useLinks();
   const [darkMode, setDarkMode] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const isSearching = searchQuery.length > 0;
