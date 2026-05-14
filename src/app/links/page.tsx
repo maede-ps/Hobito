@@ -1,22 +1,39 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
+import linksData from "../../../public/links.json";
 
 const PRIMARY = "#e11d48";
 
-const sampleCategory = {
-  name: "موسیقی",
-  icon: "♪",
-  color: "#7c3aed",
-  links: [
-    { title: "سانگ‌سرا", url: "https://songsara.net/", icon: "س" },
-    { title: "آواپدیا", url: "https://avapedia.com/discover/", icon: "آ" },
-    { title: "آپارات موزیک", url: "https://aparatmusic.com/", icon: "م" },
-    { title: "بروزیک", url: "https://beroosic.ir/", icon: "ب" },
-    { title: "شبا موزیک", url: "https://shabamusic.com/", icon: "ش" },
-  ],
+type LinkItem = {
+  id: string;
+  category_id: string;
+  title: string;
+  url: string;
+  icon?: string;
+  sort_order?: number;
 };
+
+const categoryMeta: Record<string, { name: string; icon: string; color: string }> = {
+  c02: { name: "موسیقی", icon: "♪", color: "#7c3aed" },
+};
+
+const links = (linksData as LinkItem[]).toSorted(
+  (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0) || a.title.localeCompare(b.title, "fa"),
+);
+
+const categories = Object.entries(
+  links.reduce<Record<string, LinkItem[]>>((groups, link) => {
+    groups[link.category_id] = [...(groups[link.category_id] ?? []), link];
+    return groups;
+  }, {}),
+).map(([id, categoryLinks]) => ({
+  id,
+  ...(categoryMeta[id] ?? { name: "دسته‌بندی", icon: "#", color: PRIMARY }),
+  links: categoryLinks,
+}));
 
 export default function LinksPage() {
   const [darkMode, setDarkMode] = useState(false);
@@ -32,15 +49,24 @@ export default function LinksPage() {
   const text = darkMode ? "#eeeef5" : "#1a1a1a";
   const textMuted = darkMode ? "#a0a0b8" : "#6b7280";
   const textFaint = darkMode ? "#3a3a4a" : "#d1d5db";
-  const sampleCardBg = darkMode ? surface : "#ffffff";
-  const sampleCardBorder = darkMode ? sampleCategory.color + "35" : sampleCategory.color + "28";
-  const sampleCardShadow = darkMode
-    ? `0 2px 12px rgba(0,0,0,0.35), inset 0 0 0 1px ${sampleCategory.color}20`
-    : `0 2px 8px ${sampleCategory.color}10, 0 1px 3px rgba(0,0,0,0.05)`;
-  const sampleHeaderBg = darkMode
-    ? `linear-gradient(135deg, ${sampleCategory.color}22 0%, ${sampleCategory.color}10 100%)`
-    : `linear-gradient(135deg, ${sampleCategory.color}12 0%, ${sampleCategory.color}06 100%)`;
-  const sampleDivider = darkMode ? "rgba(255,255,255,0.05)" : "#f3f4f6";
+  const divider = darkMode ? "rgba(255,255,255,0.05)" : "#f3f4f6";
+  const filteredCategories = categories
+    .map((category) => ({
+      ...category,
+      links: isSearching
+        ? category.links.filter((link) => link.title.includes(searchQuery) || link.url.toLowerCase().includes(searchQuery.toLowerCase()))
+        : category.links,
+    }))
+    .filter((category) => category.links.length > 0);
+  const renderLinkIcon = (link: LinkItem) => {
+    const icon = link.icon || link.title.charAt(0);
+
+    if (icon.startsWith("data:")) {
+      return <Image src={icon} alt="" width={24} height={24} className="w-full h-full rounded-sm object-contain" unoptimized />;
+    }
+
+    return icon === "🔗" || icon.startsWith("http") ? link.title.charAt(0) : icon;
+  };
 
   return (
     <div style={{ minHeight: "100vh", background: surface2, color: text, fontFamily: "Vazir, Tahoma, sans-serif", direction: "rtl" }}>
@@ -129,93 +155,107 @@ export default function LinksPage() {
 
       <main className="max-w-[88%] mx-auto px-4 py-5" style={{ minHeight: "calc(100vh - 200px)" }}>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
-          <div
-            className="rounded-2xl border flex flex-col transition-shadow duration-200"
-            style={{
-              background: sampleCardBg,
-              borderColor: sampleCardBorder,
-              borderTopColor: sampleCategory.color,
-              borderTopWidth: "2.5px",
-              height: "320px",
-              boxShadow: sampleCardShadow,
-            }}
-          >
-            <div
-              className="flex items-center gap-2 px-3 py-2.5 border-b shrink-0 rounded-t-2xl"
-              style={{
-                borderColor: darkMode ? sampleCategory.color + "25" : sampleCategory.color + "15",
-                background: sampleHeaderBg,
-              }}
-            >
-              <span
-                className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-sm font-bold"
-                style={{
-                  backgroundColor: sampleCategory.color + (darkMode ? "30" : "20"),
-                  color: sampleCategory.color,
-                }}
-              >
-                {sampleCategory.icon}
-              </span>
-              <h2 className="text-xs font-bold flex-1" style={{ color: sampleCategory.color }}>
-                {sampleCategory.name}
-              </h2>
-              <span
-                className="text-[10px] px-1.5 py-0.5 rounded-full font-semibold"
-                style={{
-                  backgroundColor: sampleCategory.color + (darkMode ? "30" : "18"),
-                  color: sampleCategory.color,
-                }}
-              >
-                {sampleCategory.links.length}
-              </span>
-            </div>
+          {filteredCategories.map((category) => {
+            const cardBg = darkMode ? surface : "#ffffff";
+            const cardBorder = darkMode ? category.color + "35" : category.color + "28";
+            const cardShadow = darkMode
+              ? `0 2px 12px rgba(0,0,0,0.35), inset 0 0 0 1px ${category.color}20`
+              : `0 2px 8px ${category.color}10, 0 1px 3px rgba(0,0,0,0.05)`;
+            const headerBg = darkMode
+              ? `linear-gradient(135deg, ${category.color}22 0%, ${category.color}10 100%)`
+              : `linear-gradient(135deg, ${category.color}12 0%, ${category.color}06 100%)`;
 
-            <div className="overflow-y-auto flex-1">
-              {sampleCategory.links.map((link, index) => (
+            return (
+              <div
+                key={category.id}
+                className="rounded-2xl border flex flex-col transition-shadow duration-200"
+                style={{
+                  background: cardBg,
+                  borderColor: cardBorder,
+                  borderTopColor: category.color,
+                  borderTopWidth: "2.5px",
+                  height: "320px",
+                  boxShadow: cardShadow,
+                }}
+              >
                 <div
-                  key={link.url}
-                  style={{ borderTop: index > 0 ? `1px solid ${sampleDivider}` : "none" }}
+                  className="flex items-center gap-2 px-3 py-2.5 border-b shrink-0 rounded-t-2xl"
+                  style={{
+                    borderColor: darkMode ? category.color + "25" : category.color + "15",
+                    background: headerBg,
+                  }}
                 >
-                  <a
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2 px-3 py-1.5 group cursor-pointer"
+                  <span
+                    className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-sm font-bold"
+                    style={{
+                      backgroundColor: category.color + (darkMode ? "30" : "20"),
+                      color: category.color,
+                    }}
                   >
-                    <span
-                      className="w-6 h-6 rounded-md flex items-center justify-center shrink-0 text-[10px] font-bold transition-transform duration-200 group-hover:scale-110"
-                      style={{
-                        backgroundColor: sampleCategory.color + (darkMode ? "25" : "12"),
-                        color: sampleCategory.color,
-                      }}
-                    >
-                      {link.icon}
-                    </span>
-                    <span
-                      className="flex-1 text-xs leading-tight group-hover:font-medium transition-all"
-                      style={{ color: text }}
-                    >
-                      {link.title}
-                    </span>
-                    <svg
-                      className="w-3 h-3 shrink-0 opacity-0 group-hover:opacity-100 transition-all duration-200 group-hover:-translate-x-0.5"
-                      style={{ color: sampleCategory.color }}
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-                      />
-                    </svg>
-                  </a>
+                    {category.icon}
+                  </span>
+                  <h2 className="text-xs font-bold flex-1" style={{ color: category.color }}>
+                    {category.name}
+                  </h2>
+                  <span
+                    className="text-[10px] px-1.5 py-0.5 rounded-full font-semibold"
+                    style={{
+                      backgroundColor: category.color + (darkMode ? "30" : "18"),
+                      color: category.color,
+                    }}
+                  >
+                    {category.links.length}
+                  </span>
                 </div>
-              ))}
-            </div>
-          </div>
+
+                <div className="overflow-y-auto flex-1">
+                  {category.links.map((link, index) => (
+                    <div
+                      key={link.id}
+                      style={{ borderTop: index > 0 ? `1px solid ${divider}` : "none" }}
+                    >
+                      <a
+                        href={link.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-2 px-3 py-1.5 group cursor-pointer"
+                      >
+                        <span
+                          className="w-6 h-6 rounded-md flex items-center justify-center shrink-0 text-[10px] font-bold transition-transform duration-200 group-hover:scale-110"
+                          style={{
+                            backgroundColor: category.color + (darkMode ? "25" : "12"),
+                            color: category.color,
+                          }}
+                        >
+                          {renderLinkIcon(link)}
+                        </span>
+                        <span
+                          className="flex-1 text-xs leading-tight group-hover:font-medium transition-all"
+                          style={{ color: text }}
+                        >
+                          {link.title}
+                        </span>
+                        <svg
+                          className="w-3 h-3 shrink-0 opacity-0 group-hover:opacity-100 transition-all duration-200 group-hover:-translate-x-0.5"
+                          style={{ color: category.color }}
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                          />
+                        </svg>
+                      </a>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
         </div>
       </main>
 
