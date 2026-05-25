@@ -155,7 +155,7 @@ export default function SudokuGame() {
 
   return (
     <section className="mx-auto w-full max-w-2xl rounded-[2rem] border border-[#3a5280] bg-[#0a0e1ccc] p-5 shadow-2xl shadow-black/45 backdrop-blur-2xl sm:p-7">
-      <h2 className="text-center text-3xl font-black text-transparent [-webkit-background-clip:text] [background-clip:text]">
+      <h2 className="text-center text-3xl font-black  [-webkit-background-clip:text] [background-clip:text]">
         🧩 سودوکو · مینیمال
       </h2>
 

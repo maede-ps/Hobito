@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { type LinkItem, useLinks } from "@/contexts/LinksContext";
+import { AdModal } from "@/components/AdModal";
 
 const PRIMARY = "#e11d48";
 
@@ -11,6 +12,7 @@ export default function LinksPage() {
   const { categories } = useLinks();
   const [darkMode, setDarkMode] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [showAdModal, setShowAdModal] = useState(false);
   const isSearching = searchQuery.length > 0;
 
   const bg = darkMode
@@ -264,7 +266,7 @@ export default function LinksPage() {
                 </svg>
                 پیشنهاد لینک جدید
               </button>
-              <button className="flex items-center gap-2 text-xs transition hover:opacity-70 text-right cursor-pointer" style={{ color: textMuted }}>
+              <button onClick={() => setShowAdModal(true)} className="flex items-center gap-2 text-xs transition hover:opacity-70 text-right cursor-pointer" style={{ color: textMuted }}>
                 <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
                 </svg>
@@ -295,6 +297,8 @@ export default function LinksPage() {
           </div>
         </div>
       </footer>
+
+      {showAdModal && <AdModal onClose={() => setShowAdModal(false)} />}
     </div>
   );
 }

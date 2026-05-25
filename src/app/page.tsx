@@ -1,6 +1,12 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
+import { AdModal } from "@/components/AdModal";
 
 export default function HomePage() {
+  const [showAdModal, setShowAdModal] = useState(false);
+
   return (
     <main className="min-h-screen overflow-hidden bg-[radial-gradient(circle_at_18%_18%,#182452_0,#060814_36%,#020207_100%)] px-4 py-8 text-white sm:px-6 lg:px-8">
       <div className="mx-auto grid min-h-[calc(100vh-4rem)] max-w-7xl items-center gap-8 lg:grid-cols-[1.08fr_0.92fr]">
@@ -33,6 +39,16 @@ export default function HomePage() {
               </div>
             ))}
           </div>
+
+          <button
+            onClick={() => setShowAdModal(true)}
+            className="mt-6 flex items-center gap-2 rounded-xl border border-blue-400/20 bg-blue-500/10 px-4 py-2.5 text-sm font-medium text-blue-200 transition hover:bg-blue-500/20 hover:border-blue-400/40"
+          >
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
+            </svg>
+            همکاری تبلیغاتی
+          </button>
         </section>
 
         <section className="rounded-[2.2rem] border border-blue-200/15 bg-white/[0.07] p-5 shadow-2xl shadow-black/40 backdrop-blur-2xl sm:p-7 flex flex-col gap-4">
@@ -71,6 +87,8 @@ export default function HomePage() {
           </Link>
         </section>
       </div>
+
+      {showAdModal && <AdModal onClose={() => setShowAdModal(false)} />}
     </main>
   );
 }
