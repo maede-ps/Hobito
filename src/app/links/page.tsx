@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { type LinkItem, useLinks } from "@/contexts/LinksContext";
 import { AdModal } from "@/components/AdModal";
+import { SuggestionModal } from "@/components/SuggestionModal";
 
 const PRIMARY = "#e11d48";
 
@@ -13,6 +14,7 @@ export default function LinksPage() {
   const [darkMode, setDarkMode] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [showAdModal, setShowAdModal] = useState(false);
+  const [showSuggestionModal, setShowSuggestionModal] = useState(false);
   const isSearching = searchQuery.length > 0;
 
   const bg = darkMode
@@ -25,6 +27,19 @@ export default function LinksPage() {
   const textMuted = darkMode ? "#a0a0b8" : "#6b7280";
   const textFaint = darkMode ? "#3a3a4a" : "#d1d5db";
   const divider = darkMode ? "rgba(255,255,255,0.05)" : "#f3f4f6";
+  const pageStyle = {
+    minHeight: "100vh",
+    background: surface2,
+    color: text,
+    fontFamily: "Vazir, Tahoma, sans-serif",
+    direction: "rtl",
+    "--surface": surface,
+    "--surface-3": darkMode ? "#1e1e2e" : "#f8f9fa",
+    "--border": border,
+    "--text": text,
+    "--text-muted": textMuted,
+    "--text-subtle": darkMode ? "#606078" : "#9ca3af",
+  } as CSSProperties & Record<string, string>;
   const filteredCategories = categories
     .map((category) => ({
       ...category,
@@ -44,7 +59,7 @@ export default function LinksPage() {
   };
 
   return (
-    <div style={{ minHeight: "100vh", background: surface2, color: text, fontFamily: "Vazir, Tahoma, sans-serif", direction: "rtl" }}>
+    <div style={pageStyle}>
       {/* Header */}
       <header
         className="relative overflow-hidden border-b"
@@ -117,6 +132,7 @@ export default function LinksPage() {
 
           {/* Suggest button */}
           <button
+            onClick={() => setShowSuggestionModal(true)}
             className="shrink-0 flex items-center gap-1.5 px-4 py-2.5 text-white rounded-xl text-sm font-medium transition cursor-pointer hover:opacity-90 active:scale-95"
             style={{ background: PRIMARY, boxShadow: `0 4px 14px ${PRIMARY}40` }}
           >
@@ -260,7 +276,7 @@ export default function LinksPage() {
             {/* Quick links */}
             <div className="flex flex-col gap-2">
               <span className="text-xs font-bold mb-1" style={{ color: textMuted }}>دسترسی سریع</span>
-              <button className="flex items-center gap-2 text-xs transition hover:opacity-70 text-right cursor-pointer" style={{ color: textMuted }}>
+              <button onClick={() => setShowSuggestionModal(true)} className="flex items-center gap-2 text-xs transition hover:opacity-70 text-right cursor-pointer" style={{ color: textMuted }}>
                 <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                 </svg>
@@ -299,6 +315,7 @@ export default function LinksPage() {
       </footer>
 
       {showAdModal && <AdModal onClose={() => setShowAdModal(false)} />}
+      {showSuggestionModal && <SuggestionModal categories={categories} onClose={() => setShowSuggestionModal(false)} themeColor={PRIMARY} />}
     </div>
   );
 }
