@@ -10,6 +10,13 @@ type AdminUser = {
   username: string;
   role: Role;
 };
+type CategoryExample = {
+  id: string;
+  name: string;
+  icon: string;
+  color: string;
+  links: string[];
+};
 
 const ROLE_LABELS: Record<Role, string> = {
   superadmin: "مدیر کل",
@@ -22,6 +29,39 @@ const INITIAL_ADMIN_USERS: AdminUser[] = [
   { id: 2, username: "links.manager", role: "link_manager" },
   { id: 3, username: "ads.manager", role: "sales_manager" },
 ];
+
+const CATEGORY_EXAMPLES: CategoryExample[] = [
+  {
+    id: "music",
+    name: "موسیقی",
+    icon: "♪",
+    color: "#7c3aed",
+    links: ["رادیو جوان", "بیپ تونز", "ساندکلاد", "اسپاتیفای", "موزیک‌فا", "نواک", "موسیقی ما"],
+  },
+  {
+    id: "news",
+    name: "خبر و رسانه",
+    icon: "خ",
+    color: "#2563eb",
+    links: ["خبر آنلاین", "ایسنا", "آخرین خبر", "تابناک", "ورزش سه"],
+  },
+  {
+    id: "tools",
+    name: "ابزار کاربردی",
+    icon: "اب",
+    color: "#16a34a",
+    links: ["ترجمه گوگل", "تقویم", "هواشناسی", "کوتاه‌کننده لینک"],
+  },
+  {
+    id: "education",
+    name: "آموزش",
+    icon: "آ",
+    color: "#f97316",
+    links: ["فرادرس", "مکتب‌خونه", "فرادانش"],
+  },
+];
+
+const PRESET_COLORS = ["#e11d48", "#2563eb", "#7c3aed", "#16a34a", "#f97316", "#0891b2", "#db2777", "#4f46e5"];
 
 const roleColor = (role: Role) => {
   if (role === "superadmin") return "#e11d48";
@@ -81,6 +121,7 @@ export default function AdminPage() {
   const [activeTab, setActiveTab] = useState<Tab>("games");
   const [adminUsers, setAdminUsers] = useState<AdminUser[]>(INITIAL_ADMIN_USERS);
   const [showUserForm, setShowUserForm] = useState(false);
+  const [showCategoryForm, setShowCategoryForm] = useState(false);
   const [editingUser, setEditingUser] = useState<AdminUser | null>(null);
   const [userForm, setUserForm] = useState({ username: "", password: "", role: "link_manager" as Role });
   const [userFormMsg, setUserFormMsg] = useState<{ type: "ok" | "error"; text: string } | null>(null);
@@ -175,7 +216,104 @@ export default function AdminPage() {
           ))}
         </div>
 
-        {activeTab === "users" ? (
+        {activeTab === "categories" ? (
+          <div>
+            <div className="flex justify-between items-center mb-3">
+              <div>
+                <span className="text-sm font-bold text-gray-700">دسته‌بندی‌ها</span>
+                <span className="text-xs text-gray-400 mr-2">نمونه رابط مدیریت دسته‌بندی‌ها</span>
+              </div>
+              <button
+                onClick={() => setShowCategoryForm(true)}
+                className="px-3 py-1.5 bg-rose-500 text-white rounded-lg text-xs hover:bg-rose-600 transition"
+              >
+                + جدید
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+              {CATEGORY_EXAMPLES.map((category, index) => {
+                const previewLinks = category.links.slice(0, 6);
+                const hiddenCount = category.links.length - previewLinks.length;
+
+                return (
+                  <div
+                    key={category.id}
+                    className="bg-white rounded-2xl border flex flex-col shadow-sm transition-all select-none"
+                    style={{ borderColor: category.color + "30", height: "280px" }}
+                  >
+                    <div
+                      className="flex items-center gap-2 px-3 py-2.5 border-b shrink-0 rounded-t-2xl"
+                      style={{ borderColor: category.color + "18", background: `linear-gradient(135deg, ${category.color}0d 0%, ${category.color}06 100%)` }}
+                    >
+                      <svg className="w-3 h-3 shrink-0" style={{ color: category.color + "80" }} viewBox="0 0 24 24" fill="currentColor">
+                        <circle cx="9" cy="6" r="1.5" /><circle cx="15" cy="6" r="1.5" />
+                        <circle cx="9" cy="12" r="1.5" /><circle cx="15" cy="12" r="1.5" />
+                        <circle cx="9" cy="18" r="1.5" /><circle cx="15" cy="18" r="1.5" />
+                      </svg>
+                      <span
+                        className="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 text-xs font-bold"
+                        style={{ backgroundColor: category.color + "22", color: category.color }}
+                      >
+                        {category.icon}
+                      </span>
+                      <h2 className="text-xs font-bold flex-1 truncate" style={{ color: category.color }}>{category.name}</h2>
+                      <span
+                        className="text-[10px] px-1.5 py-0.5 rounded-full font-medium shrink-0"
+                        style={{ backgroundColor: category.color + "15", color: category.color }}
+                      >
+                        {category.links.length.toLocaleString("fa-IR")}
+                      </span>
+                    </div>
+
+                    <div className="overflow-y-auto flex-1 divide-y divide-gray-50">
+                      {previewLinks.map((link) => (
+                        <div key={link} className="flex items-center gap-2 px-3 py-1.5">
+                          <span
+                            className="w-5 h-5 rounded-md flex items-center justify-center shrink-0 text-[10px] font-bold"
+                            style={{ backgroundColor: category.color + "10", color: category.color }}
+                          >
+                            {link.charAt(0)}
+                          </span>
+                          <span className="text-[11px] text-gray-600 truncate flex-1">{link}</span>
+                        </div>
+                      ))}
+                      {hiddenCount > 0 && (
+                        <div className="px-3 py-1.5 text-[10px] text-gray-400 text-center">
+                          +{hiddenCount.toLocaleString("fa-IR")} لینک دیگر
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex items-center justify-between px-3 py-2 border-t shrink-0" style={{ borderColor: category.color + "15" }}>
+                      <span className="text-[10px] text-gray-300">#{(index + 1).toLocaleString("fa-IR")}</span>
+                      <div className="flex gap-1">
+                        <button
+                          onClick={() => setShowCategoryForm(true)}
+                          title="ویرایش"
+                          className="w-7 h-7 flex items-center justify-center rounded-lg text-blue-500 hover:bg-blue-50 transition"
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                          </svg>
+                        </button>
+                        <button title="حذف" className="w-7 h-7 flex items-center justify-center rounded-lg text-red-400 hover:bg-red-50 transition">
+                          <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <polyline points="3 6 5 6 21 6" />
+                            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                            <path d="M10 11v6" /><path d="M14 11v6" />
+                            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ) : activeTab === "users" ? (
           <div>
             <div className="flex justify-between items-center mb-4 gap-3">
               <div>
@@ -256,6 +394,72 @@ export default function AdminPage() {
           </div>
         )}
       </div>
+
+      {showCategoryForm && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4" onClick={() => setShowCategoryForm(false)}>
+          <div className="bg-white rounded-2xl p-5 w-full max-w-sm" onClick={(e) => e.stopPropagation()}>
+            <h3 className="text-sm font-bold mb-4 text-gray-800">دسته‌بندی جدید</h3>
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs text-gray-500 mb-1">نام</label>
+                <input
+                  type="text"
+                  defaultValue="موسیقی"
+                  className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-rose-200"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-gray-500 mb-1">آیکون</label>
+                <button
+                  type="button"
+                  className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm flex items-center gap-2 hover:border-rose-300 transition"
+                >
+                  <span className="w-6 h-6 flex items-center justify-center text-violet-600 font-bold">♪</span>
+                  <span className="text-gray-500 text-xs">آیکون نمونه</span>
+                  <span className="mr-auto text-xs text-gray-400">انتخاب ←</span>
+                </button>
+              </div>
+              <div>
+                <label className="block text-xs text-gray-500 mb-2">رنگ</label>
+                <div className="flex flex-wrap gap-2 mb-2.5">
+                  {PRESET_COLORS.map((color) => (
+                    <button
+                      key={color}
+                      type="button"
+                      className="w-7 h-7 rounded-full transition"
+                      style={{ backgroundColor: color, outline: color === "#7c3aed" ? `3px solid ${color}` : "none", outlineOffset: "2px" }}
+                    />
+                  ))}
+                </div>
+                <div className="flex items-center gap-2">
+                  <input type="color" defaultValue="#7c3aed" className="w-9 h-9 rounded-lg border border-gray-200 cursor-pointer p-0.5 bg-white shrink-0" />
+                  <input
+                    type="text"
+                    defaultValue="#7c3aed"
+                    className="w-28 px-3 py-2 rounded-xl border border-gray-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-rose-200"
+                    dir="ltr"
+                  />
+                  <div className="flex-1 h-9 rounded-xl border border-gray-50 flex items-center justify-center text-xs font-medium" style={{ background: "#7c3aed15", color: "#7c3aed" }}>
+                    پیش‌نمایش
+                  </div>
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs text-gray-500 mb-1">ترتیب نمایش</label>
+                <input
+                  type="number"
+                  defaultValue={1}
+                  className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-rose-200"
+                />
+              </div>
+              <div className="flex gap-2 pt-1">
+                <button type="button" className="flex-1 py-2.5 bg-rose-500 text-white rounded-xl text-sm font-medium hover:bg-rose-600 transition">ذخیره</button>
+                <button type="button" onClick={() => setShowCategoryForm(false)} className="flex-1 py-2.5 bg-gray-100 text-gray-600 rounded-xl text-sm hover:bg-gray-200 transition">انصراف</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {showUserForm && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4" onClick={() => setShowUserForm(false)}>
