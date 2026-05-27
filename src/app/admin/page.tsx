@@ -10,13 +10,6 @@ type AdminUser = {
   username: string;
   role: Role;
 };
-type CategoryExample = {
-  id: string;
-  name: string;
-  icon: string;
-  color: string;
-  links: string[];
-};
 type Category = {
   id: string;
   name: string;
@@ -33,16 +26,19 @@ type CatForm = {
   sort_order: number;
 };
 type LinkItem = {
-  id: number;
+  id: string;
   title: string;
   url: string;
   category_id: string;
   sort_order: number;
-  icon?: string;
   description?: string;
-  is_pinned?: boolean;
+  is_pinned?: number;
   pin_label?: string;
-  has_offer?: boolean;
+  has_offer?: number;
+  offer_text?: string;
+  offer_code?: string;
+  offer_type?: string;
+  created_at?: string;
 };
 type LinkForm = {
   title: string;
@@ -71,47 +67,6 @@ const INITIAL_ADMIN_USERS: AdminUser[] = [
   { id: 3, username: "ads.manager", role: "sales_manager" },
 ];
 
-const CATEGORY_EXAMPLES: CategoryExample[] = [
-  {
-    id: "music",
-    name: "موسیقی",
-    icon: "♪",
-    color: "#7c3aed",
-    links: ["رادیو جوان", "بیپ تونز", "ساندکلاد", "اسپاتیفای", "موزیک‌فا", "نواک", "موسیقی ما"],
-  },
-  {
-    id: "news",
-    name: "خبر و رسانه",
-    icon: "خ",
-    color: "#2563eb",
-    links: ["خبر آنلاین", "ایسنا", "آخرین خبر", "تابناک", "ورزش سه"],
-  },
-  {
-    id: "tools",
-    name: "ابزار کاربردی",
-    icon: "اب",
-    color: "#16a34a",
-    links: ["ترجمه گوگل", "تقویم", "هواشناسی", "کوتاه‌کننده لینک"],
-  },
-  {
-    id: "education",
-    name: "آموزش",
-    icon: "آ",
-    color: "#f97316",
-    links: ["فرادرس", "مکتب‌خونه", "فرادانش"],
-  },
-];
-
-const SAMPLE_LINKS: LinkItem[] = [
-  { id: 1, title: "رادیو جوان", url: "https://radiojavan.com", category_id: "music", sort_order: 1 },
-  { id: 2, title: "اسپاتیفای", url: "https://spotify.com", category_id: "music", sort_order: 2, is_pinned: true, pin_label: "پیشنهادی" },
-  { id: 3, title: "موزیک‌فا", url: "https://musicfa.com", category_id: "music", sort_order: 3 },
-  { id: 4, title: "خبر آنلاین", url: "https://khabaronline.ir", category_id: "news", sort_order: 1 },
-  { id: 5, title: "ایسنا", url: "https://isna.ir", category_id: "news", sort_order: 2, has_offer: true },
-  { id: 6, title: "ترجمه گوگل", url: "https://translate.google.com", category_id: "tools", sort_order: 1 },
-  { id: 7, title: "هواشناسی", url: "https://weather.com", category_id: "tools", sort_order: 2 },
-  { id: 8, title: "فرادرس", url: "https://faradars.org", category_id: "education", sort_order: 1 },
-];
 
 const PRESET_COLORS = ["#e11d48", "#2563eb", "#7c3aed", "#16a34a", "#f97316", "#0891b2", "#db2777", "#4f46e5"];
 
@@ -201,12 +156,23 @@ export default function AdminPage() {
   const [userFormMsg, setUserFormMsg] = useState<{ type: "ok" | "error"; text: string } | null>(null);
 
   // Links state
+  const [links, setLinks] = useState<LinkItem[]>([]);
+  const [loadingLinks, setLoadingLinks] = useState(false);
   const [linkSearch, setLinkSearch] = useState("");
   const [linkFilterCat, setLinkFilterCat] = useState("");
   const [collapsedCats, setCollapsedCats] = useState<Set<string>>(new Set());
   const [showLinkForm, setShowLinkForm] = useState(false);
   const [editingLink, setEditingLink] = useState<LinkItem | null>(null);
   const [linkForm, setLinkForm] = useState<LinkForm>(EMPTY_LINK_FORM);
+  const [linkFormMsg, setLinkFormMsg] = useState<{ type: "ok" | "error"; text: string } | null>(null);
+
+  useEffect(() => {
+    setLoadingLinks(true);
+    fetch("/api/links")
+      .then(r => r.json())
+      .then((data: LinkItem[]) => { setLinks(data); setLoadingLinks(false); })
+      .catch(() => setLoadingLinks(false));
+  }, []);
 
   useEffect(() => {
     setLoadingCategories(true);
@@ -269,6 +235,52 @@ export default function AdminPage() {
     setCategories(cats => cats.filter(c => c.id !== id));
   };
 
+  const saveLinkItem = async () => {
+    if (!linkForm.title.trim() || !linkForm.url.trim() || !linkForm.category_id) {
+      setLinkFormMsg({ type: "error", text: "عنوان، آدرس و دسته‌بندی الزامی است" });
+      return;
+    }
+    const payload = {
+      ...linkForm,
+      is_pinned: linkForm.is_pinned ? 1 : 0,
+      has_offer: linkForm.has_offer ? 1 : 0,
+    };
+    if (editingLink) {
+      const res = await fetch("/api/links", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: editingLink.id, ...payload }),
+      });
+      if (res.ok) {
+        setLinks(ls => ls.map(l => l.id === editingLink.id ? { ...l, ...payload, id: editingLink.id } : l));
+        setLinkFormMsg({ type: "ok", text: "تغییرات ذخیره شد" });
+        setTimeout(() => setShowLinkForm(false), 400);
+      }
+    } else {
+      const res = await fetch("/api/links", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (res.ok) {
+        const { id } = await res.json() as { id: string };
+        setLinks(ls => [...ls, { id, ...payload, created_at: new Date().toISOString() }]);
+        setLinkFormMsg({ type: "ok", text: "لینک اضافه شد" });
+        setTimeout(() => setShowLinkForm(false), 400);
+      }
+    }
+  };
+
+  const handleDeleteLink = async (id: string) => {
+    if (!confirm("آیا از حذف این لینک مطمئن هستید؟")) return;
+    await fetch("/api/links", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id }),
+    });
+    setLinks(ls => ls.filter(l => l.id !== id));
+  };
+
   const toggleCollapse = (catId: string) => {
     setCollapsedCats(prev => {
       const next = new Set(prev);
@@ -285,15 +297,16 @@ export default function AdminPage() {
       url: link.url,
       category_id: link.category_id,
       sort_order: link.sort_order,
-      icon: link.icon ?? "",
+      icon: "",
       description: link.description ?? "",
-      is_pinned: link.is_pinned ?? false,
+      is_pinned: !!link.is_pinned,
       pin_label: link.pin_label ?? "",
-      has_offer: link.has_offer ?? false,
-      offer_text: "",
-      offer_type: "code",
-      offer_code: "",
+      has_offer: !!link.has_offer,
+      offer_text: link.offer_text ?? "",
+      offer_type: link.offer_type ?? "code",
+      offer_code: link.offer_code ?? "",
     } : EMPTY_LINK_FORM);
+    setLinkFormMsg(null);
     setShowLinkForm(true);
   };
 
@@ -415,7 +428,7 @@ export default function AdminPage() {
                 className="px-3 py-2 rounded-xl border border-gray-200 text-xs focus:outline-none focus:ring-2 focus:ring-rose-200 bg-white text-gray-600"
               >
                 <option value="">همه دسته‌بندی‌ها</option>
-                {CATEGORY_EXAMPLES.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
               <button
                 onClick={() => openLinkForm()}
@@ -428,143 +441,142 @@ export default function AdminPage() {
               </button>
             </div>
 
-            {/* Category groups */}
-            <div className="space-y-2">
-              {CATEGORY_EXAMPLES.filter(cat => !linkFilterCat || cat.id === linkFilterCat).map(cat => {
-                const catLinks = SAMPLE_LINKS
-                  .filter(l => l.category_id === cat.id)
-                  .filter(l => !lq || l.title.toLowerCase().includes(lq) || l.url.toLowerCase().includes(lq))
-                  .sort((a, b) => a.sort_order - b.sort_order);
+            {loadingLinks ? (
+              <div className="py-12 text-center text-xs text-gray-400">در حال بارگذاری لینک‌ها...</div>
+            ) : (
+              <div className="space-y-2">
+                {categories.filter(cat => !linkFilterCat || cat.id === linkFilterCat).map(cat => {
+                  const catLinks = links
+                    .filter(l => l.category_id === cat.id)
+                    .filter(l => !lq || l.title.toLowerCase().includes(lq) || l.url.toLowerCase().includes(lq))
+                    .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
 
-                if (catLinks.length === 0 && lq) return null;
+                  if (catLinks.length === 0 && lq) return null;
 
-                const isCollapsed = collapsedCats.has(cat.id);
+                  const isCollapsed = collapsedCats.has(cat.id);
 
-                return (
-                  <div key={cat.id} className="bg-white rounded-xl border border-gray-100 overflow-hidden">
-                    {/* Category header */}
-                    <div className="flex items-center gap-2 px-4 py-3">
-                      <button
-                        onClick={() => toggleCollapse(cat.id)}
-                        className="flex items-center gap-2.5 flex-1 min-w-0 text-right hover:opacity-80 transition"
-                      >
-                        <span
-                          className="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 text-xs font-bold"
-                          style={{ backgroundColor: cat.color + "18", color: cat.color }}
+                  return (
+                    <div key={cat.id} className="bg-white rounded-xl border border-gray-100 overflow-hidden">
+                      <div className="flex items-center gap-2 px-4 py-3">
+                        <button
+                          onClick={() => toggleCollapse(cat.id)}
+                          className="flex items-center gap-2.5 flex-1 min-w-0 text-right hover:opacity-80 transition"
                         >
-                          {cat.icon}
-                        </span>
-                        <span className="text-xs font-bold text-gray-700 truncate">{cat.name}</span>
-                        <span
-                          className="text-[10px] px-1.5 py-0.5 rounded-full font-medium shrink-0"
-                          style={{ backgroundColor: cat.color + "15", color: cat.color }}
-                        >
-                          {catLinks.length}
-                        </span>
-                        <svg
-                          className="w-3.5 h-3.5 text-gray-400 shrink-0 transition-transform duration-200"
-                          style={{ transform: isCollapsed ? "rotate(-90deg)" : "rotate(0deg)" }}
-                          fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                        >
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7"/>
-                        </svg>
-                      </button>
-                    </div>
-
-                    {/* Links grid */}
-                    {!isCollapsed && (
-                      <div className="border-t border-gray-50 p-3">
-                        {catLinks.length === 0 ? (
-                          <div className="py-4 text-xs text-gray-400 text-center">این دسته‌بندی لینکی ندارد</div>
-                        ) : (
-                          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
-                            {catLinks.map((link, idx) => {
-                              const isPinned = link.is_pinned;
-                              const hasOffer = link.has_offer;
-
-                              return (
-                                <div
-                                  key={link.id}
-                                  className="relative group rounded-xl border flex flex-col gap-2 p-3 transition-all overflow-hidden"
-                                  style={{
-                                    borderColor: isPinned ? "#f59e0b55" : hasOffer ? "#10b98133" : "#f3f4f6",
-                                    background: isPinned
-                                      ? "linear-gradient(135deg,#fffbeb,#fefce8)"
-                                      : hasOffer
-                                        ? "linear-gradient(135deg,#f0fdf4,#f7fffe)"
-                                        : "#ffffff",
-                                    boxShadow: isPinned ? "0 1px 6px #f59e0b18" : "0 1px 3px rgba(0,0,0,0.04)",
-                                    borderTopWidth: "2.5px",
-                                    borderTopColor: isPinned ? "#f59e0b" : hasOffer ? "#10b981" : cat.color + "60",
-                                  }}
-                                >
-                                  {/* Top row: icon + badges */}
-                                  <div className="flex items-center gap-2">
-                                    <span
-                                      className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 text-xs font-bold"
-                                      style={{ backgroundColor: cat.color + "15", color: cat.color }}
-                                    >
-                                      {link.title.charAt(0)}
-                                    </span>
-                                    <div className="flex-1" />
-                                    {isPinned && (
-                                      <span className="flex items-center gap-0.5 text-[9px] font-bold bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full border border-amber-200">
-                                        <svg className="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                                        {link.pin_label || "پین"}
-                                      </span>
-                                    )}
-                                    {hasOffer && (
-                                      <span className="text-[9px] font-bold bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded-full border border-emerald-200">آفر</span>
-                                    )}
-                                  </div>
-
-                                  {/* Title + URL */}
-                                  <div className="flex-1 min-w-0">
-                                    <div className="text-xs font-semibold text-gray-800 leading-tight line-clamp-2">{link.title}</div>
-                                    <div className="text-[10px] text-gray-400 truncate mt-0.5" dir="ltr">
-                                      {(() => { try { return new URL(link.url).hostname; } catch { return link.url; } })()}
-                                    </div>
-                                  </div>
-
-                                  {/* Footer */}
-                                  <div className="flex items-center justify-between pt-1 border-t border-gray-100">
-                                    <span className="text-[9px] font-mono text-gray-300">#{link.sort_order}</span>
-                                    <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                      <a
-                                        href={link.url}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        title="باز کردن لینک"
-                                        className="w-7 h-7 flex items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition"
-                                      >
-                                        <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                                      </a>
-                                      <button
-                                        onClick={() => openLinkForm(link)}
-                                        title="ویرایش"
-                                        className="w-7 h-7 flex items-center justify-center rounded-lg text-blue-500 hover:bg-blue-50 transition"
-                                      >
-                                        <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                                      </button>
-                                      <button
-                                        title="حذف"
-                                        className="w-7 h-7 flex items-center justify-center rounded-lg text-red-400 hover:bg-red-50 transition"
-                                      >
-                                        <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-                                      </button>
-                                    </div>
-                                  </div>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        )}
+                          <span
+                            className="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 text-sm"
+                            style={{ backgroundColor: cat.color + "18", color: cat.color }}
+                          >
+                            {cat.icon}
+                          </span>
+                          <span className="text-xs font-bold text-gray-700 truncate">{cat.name}</span>
+                          <span
+                            className="text-[10px] px-1.5 py-0.5 rounded-full font-medium shrink-0"
+                            style={{ backgroundColor: cat.color + "15", color: cat.color }}
+                          >
+                            {catLinks.length}
+                          </span>
+                          <svg
+                            className="w-3.5 h-3.5 text-gray-400 shrink-0 transition-transform duration-200"
+                            style={{ transform: isCollapsed ? "rotate(-90deg)" : "rotate(0deg)" }}
+                            fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                          >
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7"/>
+                          </svg>
+                        </button>
                       </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
+
+                      {!isCollapsed && (
+                        <div className="border-t border-gray-50 p-3">
+                          {catLinks.length === 0 ? (
+                            <div className="py-4 text-xs text-gray-400 text-center">این دسته‌بندی لینکی ندارد</div>
+                          ) : (
+                            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
+                              {catLinks.map(link => {
+                                const isPinned = !!link.is_pinned;
+                                const hasOffer = !!link.has_offer;
+
+                                return (
+                                  <div
+                                    key={link.id}
+                                    className="relative group rounded-xl border flex flex-col gap-2 p-3 transition-all overflow-hidden"
+                                    style={{
+                                      borderColor: isPinned ? "#f59e0b55" : hasOffer ? "#10b98133" : "#f3f4f6",
+                                      background: isPinned
+                                        ? "linear-gradient(135deg,#fffbeb,#fefce8)"
+                                        : hasOffer
+                                          ? "linear-gradient(135deg,#f0fdf4,#f7fffe)"
+                                          : "#ffffff",
+                                      boxShadow: isPinned ? "0 1px 6px #f59e0b18" : "0 1px 3px rgba(0,0,0,0.04)",
+                                      borderTopWidth: "2.5px",
+                                      borderTopColor: isPinned ? "#f59e0b" : hasOffer ? "#10b981" : cat.color + "60",
+                                    }}
+                                  >
+                                    <div className="flex items-center gap-2">
+                                      <span
+                                        className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 text-xs font-bold"
+                                        style={{ backgroundColor: cat.color + "15", color: cat.color }}
+                                      >
+                                        {link.title.charAt(0)}
+                                      </span>
+                                      <div className="flex-1" />
+                                      {isPinned && (
+                                        <span className="flex items-center gap-0.5 text-[9px] font-bold bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full border border-amber-200">
+                                          <svg className="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                          {link.pin_label || "پین"}
+                                        </span>
+                                      )}
+                                      {hasOffer && (
+                                        <span className="text-[9px] font-bold bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded-full border border-emerald-200">آفر</span>
+                                      )}
+                                    </div>
+
+                                    <div className="flex-1 min-w-0">
+                                      <div className="text-xs font-semibold text-gray-800 leading-tight line-clamp-2">{link.title}</div>
+                                      <div className="text-[10px] text-gray-400 truncate mt-0.5" dir="ltr">
+                                        {(() => { try { return new URL(link.url).hostname; } catch { return link.url; } })()}
+                                      </div>
+                                    </div>
+
+                                    <div className="flex items-center justify-between pt-1 border-t border-gray-100">
+                                      <span className="text-[9px] font-mono text-gray-300">#{link.sort_order}</span>
+                                      <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                        <a
+                                          href={link.url}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          title="باز کردن لینک"
+                                          className="w-7 h-7 flex items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition"
+                                        >
+                                          <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                                        </a>
+                                        <button
+                                          onClick={() => openLinkForm(link)}
+                                          title="ویرایش"
+                                          className="w-7 h-7 flex items-center justify-center rounded-lg text-blue-500 hover:bg-blue-50 transition"
+                                        >
+                                          <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                                        </button>
+                                        <button
+                                          onClick={() => handleDeleteLink(link.id)}
+                                          title="حذف"
+                                          className="w-7 h-7 flex items-center justify-center rounded-lg text-red-400 hover:bg-red-50 transition"
+                                        >
+                                          <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                                        </button>
+                                      </div>
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         ) : activeTab === "categories" ? (
           <div>
@@ -771,7 +783,7 @@ export default function AdminPage() {
                     className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-rose-200"
                   >
                     <option value="">انتخاب کنید</option>
-                    {CATEGORY_EXAMPLES.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                    {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                   </select>
                 </div>
                 <div className="w-20">
@@ -902,9 +914,14 @@ export default function AdminPage() {
                 )}
               </div>
 
+              {linkFormMsg && (
+                <div className={`text-xs px-3 py-2 rounded-lg ${linkFormMsg.type === "ok" ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-600"}`}>
+                  {linkFormMsg.text}
+                </div>
+              )}
               <div className="flex gap-2 pt-1">
                 <button
-                  onClick={() => setShowLinkForm(false)}
+                  onClick={saveLinkItem}
                   className="flex-1 py-2.5 bg-rose-500 text-white rounded-xl text-sm font-medium hover:bg-rose-600 transition"
                 >
                   ذخیره

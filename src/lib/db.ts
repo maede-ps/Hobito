@@ -70,3 +70,71 @@ export function deleteCategory(id: string): boolean {
   writeCategories(filtered);
   return true;
 }
+
+// ── Links ─────────────────────────────────────────────────────────────
+
+export type LinkRecord = {
+  id: string;
+  category_id: string;
+  title: string;
+  url: string;
+  description: string;
+  is_pinned: number;
+  pin_label: string;
+  has_offer: number;
+  offer_text: string;
+  offer_code: string;
+  offer_type: string;
+  sort_order: number;
+  icon?: string;
+  created_at: string;
+};
+
+const LINKS_FILE = path.join(process.cwd(), 'public', 'links.json');
+
+function readLinks(): LinkRecord[] {
+  try {
+    if (!fs.existsSync(LINKS_FILE)) return [];
+    return JSON.parse(fs.readFileSync(LINKS_FILE, 'utf-8')) as LinkRecord[];
+  } catch {
+    return [];
+  }
+}
+
+function writeLinks(links: LinkRecord[]): void {
+  links.sort((a, b) => {
+    const catCmp = a.category_id.localeCompare(b.category_id);
+    if (catCmp !== 0) return catCmp;
+    return (a.sort_order ?? 0) - (b.sort_order ?? 0);
+  });
+  fs.writeFileSync(LINKS_FILE, JSON.stringify(links, null, 2), 'utf-8');
+}
+
+export function getLinks(): Omit<LinkRecord, 'icon'>[] {
+  return readLinks().map(({ icon: _icon, ...rest }) => rest);
+}
+
+export function createLink(data: Omit<LinkRecord, 'id' | 'created_at' | 'icon'>): string {
+  const links = readLinks();
+  const id = `link-${crypto.randomUUID().slice(0, 8)}`;
+  links.push({ id, ...data, icon: '', created_at: new Date().toISOString() });
+  writeLinks(links);
+  return id;
+}
+
+export function updateLink(id: string, data: Partial<Omit<LinkRecord, 'id' | 'created_at' | 'icon'>>): boolean {
+  const links = readLinks();
+  const idx = links.findIndex(l => l.id === id);
+  if (idx === -1) return false;
+  links[idx] = { ...links[idx], ...data, id, created_at: links[idx].created_at, icon: links[idx].icon };
+  writeLinks(links);
+  return true;
+}
+
+export function deleteLink(id: string): boolean {
+  const links = readLinks();
+  const filtered = links.filter(l => l.id !== id);
+  if (filtered.length === links.length) return false;
+  writeLinks(filtered);
+  return true;
+}
