@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 
 type Tab = "links" | "categories" | "pending" | "contacts" | "users" | "settings";
@@ -16,6 +16,21 @@ type CategoryExample = {
   icon: string;
   color: string;
   links: string[];
+};
+type Category = {
+  id: string;
+  name: string;
+  icon: string;
+  color: string;
+  sort_order: number;
+  created_at?: string;
+  link_count?: number;
+};
+type CatForm = {
+  name: string;
+  icon: string;
+  color: string;
+  sort_order: number;
 };
 type LinkItem = {
   id: number;
@@ -175,6 +190,13 @@ export default function AdminPage() {
   const [showUserForm, setShowUserForm] = useState(false);
   const [showCategoryForm, setShowCategoryForm] = useState(false);
   const [editingUser, setEditingUser] = useState<AdminUser | null>(null);
+
+  // Categories state
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loadingCategories, setLoadingCategories] = useState(false);
+  const [editingCategory, setEditingCategory] = useState<Category | null>(null);
+  const [catForm, setCatForm] = useState<CatForm>({ name: "", icon: "📁", color: "#e11d48", sort_order: 0 });
+  const [catFormMsg, setCatFormMsg] = useState<{ type: "ok" | "error"; text: string } | null>(null);
   const [userForm, setUserForm] = useState({ username: "", password: "", role: "link_manager" as Role });
   const [userFormMsg, setUserFormMsg] = useState<{ type: "ok" | "error"; text: string } | null>(null);
 
@@ -185,6 +207,67 @@ export default function AdminPage() {
   const [showLinkForm, setShowLinkForm] = useState(false);
   const [editingLink, setEditingLink] = useState<LinkItem | null>(null);
   const [linkForm, setLinkForm] = useState<LinkForm>(EMPTY_LINK_FORM);
+
+  useEffect(() => {
+    setLoadingCategories(true);
+    fetch("/api/categories")
+      .then(r => r.json())
+      .then((data: Category[]) => { setCategories(data); setLoadingCategories(false); })
+      .catch(() => setLoadingCategories(false));
+  }, []);
+
+  const openCategoryForm = (cat?: Category) => {
+    setEditingCategory(cat ?? null);
+    setCatForm({
+      name: cat?.name ?? "",
+      icon: cat?.icon ?? "📁",
+      color: cat?.color ?? "#e11d48",
+      sort_order: cat?.sort_order ?? categories.length + 1,
+    });
+    setCatFormMsg(null);
+    setShowCategoryForm(true);
+  };
+
+  const saveCategory = async () => {
+    if (!catForm.name.trim()) {
+      setCatFormMsg({ type: "error", text: "نام دسته‌بندی الزامی است" });
+      return;
+    }
+    if (editingCategory) {
+      const res = await fetch("/api/categories", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: editingCategory.id, ...catForm }),
+      });
+      if (res.ok) {
+        setCategories(cats => cats.map(c => c.id === editingCategory.id ? { ...c, ...catForm } : c));
+        setCatFormMsg({ type: "ok", text: "تغییرات ذخیره شد" });
+        setTimeout(() => setShowCategoryForm(false), 500);
+      }
+    } else {
+      const res = await fetch("/api/categories", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(catForm),
+      });
+      if (res.ok) {
+        const { id } = await res.json() as { id: string };
+        setCategories(cats => [...cats, { id, ...catForm, created_at: new Date().toISOString(), link_count: 0 }].sort((a, b) => a.sort_order - b.sort_order));
+        setCatFormMsg({ type: "ok", text: "دسته‌بندی اضافه شد" });
+        setTimeout(() => setShowCategoryForm(false), 500);
+      }
+    }
+  };
+
+  const handleDeleteCategory = async (id: string) => {
+    if (!confirm("آیا از حذف این دسته‌بندی مطمئن هستید؟")) return;
+    await fetch("/api/categories", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id }),
+    });
+    setCategories(cats => cats.filter(c => c.id !== id));
+  };
 
   const toggleCollapse = (catId: string) => {
     setCollapsedCats(prev => {
@@ -488,38 +571,32 @@ export default function AdminPage() {
             <div className="flex justify-between items-center mb-3">
               <div>
                 <span className="text-sm font-bold text-gray-700">دسته‌بندی‌ها</span>
-                <span className="text-xs text-gray-400 mr-2">نمونه رابط مدیریت دسته‌بندی‌ها</span>
+                <span className="text-xs text-gray-400 mr-2">{categories.length.toLocaleString("fa-IR")} دسته‌بندی</span>
               </div>
               <button
-                onClick={() => setShowCategoryForm(true)}
+                onClick={() => openCategoryForm()}
                 className="px-3 py-1.5 bg-rose-500 text-white rounded-lg text-xs hover:bg-rose-600 transition"
               >
                 + جدید
               </button>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-              {CATEGORY_EXAMPLES.map((category, index) => {
-                const previewLinks = category.links.slice(0, 6);
-                const hiddenCount = category.links.length - previewLinks.length;
-
-                return (
+            {loadingCategories ? (
+              <div className="py-12 text-center text-xs text-gray-400">در حال بارگذاری...</div>
+            ) : (
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+                {categories.map((category, index) => (
                   <div
                     key={category.id}
-                    className="bg-white rounded-2xl border flex flex-col shadow-sm transition-all select-none"
-                    style={{ borderColor: category.color + "30", height: "280px" }}
+                    className="bg-white rounded-2xl border flex flex-col shadow-sm transition-all"
+                    style={{ borderColor: category.color + "30" }}
                   >
                     <div
                       className="flex items-center gap-2 px-3 py-2.5 border-b shrink-0 rounded-t-2xl"
                       style={{ borderColor: category.color + "18", background: `linear-gradient(135deg, ${category.color}0d 0%, ${category.color}06 100%)` }}
                     >
-                      <svg className="w-3 h-3 shrink-0" style={{ color: category.color + "80" }} viewBox="0 0 24 24" fill="currentColor">
-                        <circle cx="9" cy="6" r="1.5" /><circle cx="15" cy="6" r="1.5" />
-                        <circle cx="9" cy="12" r="1.5" /><circle cx="15" cy="12" r="1.5" />
-                        <circle cx="9" cy="18" r="1.5" /><circle cx="15" cy="18" r="1.5" />
-                      </svg>
                       <span
-                        className="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 text-xs font-bold"
+                        className="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 text-sm"
                         style={{ backgroundColor: category.color + "22", color: category.color }}
                       >
                         {category.icon}
@@ -529,34 +606,15 @@ export default function AdminPage() {
                         className="text-[10px] px-1.5 py-0.5 rounded-full font-medium shrink-0"
                         style={{ backgroundColor: category.color + "15", color: category.color }}
                       >
-                        {category.links.length.toLocaleString("fa-IR")}
+                        {(category.link_count ?? 0).toLocaleString("fa-IR")}
                       </span>
                     </div>
 
-                    <div className="overflow-y-auto flex-1 divide-y divide-gray-50">
-                      {previewLinks.map((link) => (
-                        <div key={link} className="flex items-center gap-2 px-3 py-1.5">
-                          <span
-                            className="w-5 h-5 rounded-md flex items-center justify-center shrink-0 text-[10px] font-bold"
-                            style={{ backgroundColor: category.color + "10", color: category.color }}
-                          >
-                            {link.charAt(0)}
-                          </span>
-                          <span className="text-[11px] text-gray-600 truncate flex-1">{link}</span>
-                        </div>
-                      ))}
-                      {hiddenCount > 0 && (
-                        <div className="px-3 py-1.5 text-[10px] text-gray-400 text-center">
-                          +{hiddenCount.toLocaleString("fa-IR")} لینک دیگر
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="flex items-center justify-between px-3 py-2 border-t shrink-0" style={{ borderColor: category.color + "15" }}>
-                      <span className="text-[10px] text-gray-300">#{(index + 1).toLocaleString("fa-IR")}</span>
+                    <div className="flex items-center justify-between px-3 py-2 shrink-0">
+                      <span className="text-[10px] text-gray-300">#{(index + 1).toLocaleString("fa-IR")} · ترتیب {category.sort_order}</span>
                       <div className="flex gap-1">
                         <button
-                          onClick={() => setShowCategoryForm(true)}
+                          onClick={() => openCategoryForm(category)}
                           title="ویرایش"
                           className="w-7 h-7 flex items-center justify-center rounded-lg text-blue-500 hover:bg-blue-50 transition"
                         >
@@ -565,7 +623,11 @@ export default function AdminPage() {
                             <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
                           </svg>
                         </button>
-                        <button title="حذف" className="w-7 h-7 flex items-center justify-center rounded-lg text-red-400 hover:bg-red-50 transition">
+                        <button
+                          onClick={() => handleDeleteCategory(category.id)}
+                          title="حذف"
+                          className="w-7 h-7 flex items-center justify-center rounded-lg text-red-400 hover:bg-red-50 transition"
+                        >
                           <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                             <polyline points="3 6 5 6 21 6" />
                             <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
@@ -576,9 +638,9 @@ export default function AdminPage() {
                       </div>
                     </div>
                   </div>
-                );
-              })}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         ) : activeTab === "users" ? (
           <div>
@@ -862,26 +924,27 @@ export default function AdminPage() {
       {showCategoryForm && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4" onClick={() => setShowCategoryForm(false)}>
           <div className="bg-white rounded-2xl p-5 w-full max-w-sm" onClick={(e) => e.stopPropagation()}>
-            <h3 className="text-sm font-bold mb-4 text-gray-800">دسته‌بندی جدید</h3>
+            <h3 className="text-sm font-bold mb-4 text-gray-800">{editingCategory ? "ویرایش دسته‌بندی" : "دسته‌بندی جدید"}</h3>
             <div className="space-y-3">
               <div>
-                <label className="block text-xs text-gray-500 mb-1">نام</label>
+                <label className="block text-xs text-gray-500 mb-1">نام <span className="text-rose-500">*</span></label>
                 <input
                   type="text"
-                  defaultValue="موسیقی"
+                  value={catForm.name}
+                  onChange={e => setCatForm(f => ({ ...f, name: e.target.value }))}
                   className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-rose-200"
+                  placeholder="نام دسته‌بندی"
                 />
               </div>
               <div>
                 <label className="block text-xs text-gray-500 mb-1">آیکون</label>
-                <button
-                  type="button"
-                  className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm flex items-center gap-2 hover:border-rose-300 transition"
-                >
-                  <span className="w-6 h-6 flex items-center justify-center text-violet-600 font-bold">♪</span>
-                  <span className="text-gray-500 text-xs">آیکون نمونه</span>
-                  <span className="mr-auto text-xs text-gray-400">انتخاب ←</span>
-                </button>
+                <input
+                  type="text"
+                  value={catForm.icon}
+                  onChange={e => setCatForm(f => ({ ...f, icon: e.target.value }))}
+                  className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-rose-200"
+                  placeholder="یک ایموجی یا نماد وارد کنید"
+                />
               </div>
               <div>
                 <label className="block text-xs text-gray-500 mb-2">رنگ</label>
@@ -890,21 +953,32 @@ export default function AdminPage() {
                     <button
                       key={color}
                       type="button"
+                      onClick={() => setCatForm(f => ({ ...f, color }))}
                       className="w-7 h-7 rounded-full transition"
-                      style={{ backgroundColor: color, outline: color === "#7c3aed" ? `3px solid ${color}` : "none", outlineOffset: "2px" }}
+                      style={{ backgroundColor: color, outline: catForm.color === color ? `3px solid ${color}` : "none", outlineOffset: "2px" }}
                     />
                   ))}
                 </div>
                 <div className="flex items-center gap-2">
-                  <input type="color" defaultValue="#7c3aed" className="w-9 h-9 rounded-lg border border-gray-200 cursor-pointer p-0.5 bg-white shrink-0" />
+                  <input
+                    type="color"
+                    value={catForm.color}
+                    onChange={e => setCatForm(f => ({ ...f, color: e.target.value }))}
+                    className="w-9 h-9 rounded-lg border border-gray-200 cursor-pointer p-0.5 bg-white shrink-0"
+                  />
                   <input
                     type="text"
-                    defaultValue="#7c3aed"
+                    value={catForm.color}
+                    onChange={e => setCatForm(f => ({ ...f, color: e.target.value }))}
                     className="w-28 px-3 py-2 rounded-xl border border-gray-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-rose-200"
                     dir="ltr"
                   />
-                  <div className="flex-1 h-9 rounded-xl border border-gray-50 flex items-center justify-center text-xs font-medium" style={{ background: "#7c3aed15", color: "#7c3aed" }}>
-                    پیش‌نمایش
+                  <div
+                    className="flex-1 h-9 rounded-xl border flex items-center justify-center text-xs font-medium gap-1.5"
+                    style={{ background: catForm.color + "15", color: catForm.color, borderColor: catForm.color + "30" }}
+                  >
+                    <span>{catForm.icon}</span>
+                    <span className="truncate">{catForm.name || "پیش‌نمایش"}</span>
                   </div>
                 </div>
               </div>
@@ -912,12 +986,18 @@ export default function AdminPage() {
                 <label className="block text-xs text-gray-500 mb-1">ترتیب نمایش</label>
                 <input
                   type="number"
-                  defaultValue={1}
+                  value={catForm.sort_order}
+                  onChange={e => setCatForm(f => ({ ...f, sort_order: parseInt(e.target.value) || 0 }))}
                   className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-rose-200"
                 />
               </div>
+              {catFormMsg && (
+                <div className={`text-xs px-3 py-2 rounded-lg ${catFormMsg.type === "ok" ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-600"}`}>
+                  {catFormMsg.text}
+                </div>
+              )}
               <div className="flex gap-2 pt-1">
-                <button type="button" className="flex-1 py-2.5 bg-rose-500 text-white rounded-xl text-sm font-medium hover:bg-rose-600 transition">ذخیره</button>
+                <button type="button" onClick={saveCategory} className="flex-1 py-2.5 bg-rose-500 text-white rounded-xl text-sm font-medium hover:bg-rose-600 transition">ذخیره</button>
                 <button type="button" onClick={() => setShowCategoryForm(false)} className="flex-1 py-2.5 bg-gray-100 text-gray-600 rounded-xl text-sm hover:bg-gray-200 transition">انصراف</button>
               </div>
             </div>
