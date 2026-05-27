@@ -1,34 +1,258 @@
 [
-  { "id": "c01", "name": "فیلم و سریال",          "icon": "🎬", "color": "#e11d48", "sort_order": 1,  "created_at": "2026-05-28T00:00:00.000Z" },
-  { "id": "c02", "name": "موسیقی",                "icon": "🎵", "color": "#7c3aed", "sort_order": 2,  "created_at": "2026-05-28T00:00:00.000Z" },
-  { "id": "c03", "name": "هوش مصنوعی",            "icon": "🤖", "color": "#2563eb", "sort_order": 3,  "created_at": "2026-05-28T00:00:00.000Z" },
-  { "id": "c04", "name": "اخبار و رسانه",          "icon": "📰", "color": "#dc2626", "sort_order": 4,  "created_at": "2026-05-28T00:00:00.000Z" },
-  { "id": "c05", "name": "ورزش",                  "icon": "⚽", "color": "#059669", "sort_order": 5,  "created_at": "2026-05-28T00:00:00.000Z" },
-  { "id": "c06", "name": "موتورهای جستجو",         "icon": "🔍", "color": "#0891b2", "sort_order": 6,  "created_at": "2026-05-28T00:00:00.000Z" },
-  { "id": "c07", "name": "پیام‌رسان‌ها",           "icon": "💬", "color": "#7c3aed", "sort_order": 7,  "created_at": "2026-05-28T00:00:00.000Z" },
-  { "id": "c08", "name": "کتاب و پادکست",          "icon": "📚", "color": "#ca8a04", "sort_order": 8,  "created_at": "2026-05-28T00:00:00.000Z" },
-  { "id": "c09", "name": "صرافی ارز دیجیتال",      "icon": "₿",  "color": "#f59e0b", "sort_order": 9,  "created_at": "2026-05-28T00:00:00.000Z" },
-  { "id": "c10", "name": "مالی و بورس",            "icon": "📈", "color": "#059669", "sort_order": 10, "created_at": "2026-05-28T00:00:00.000Z" },
-  { "id": "c11", "name": "طلافروشی آنلاین",        "icon": "⭐", "color": "#d97706", "sort_order": 11, "created_at": "2026-05-28T00:00:00.000Z" },
-  { "id": "c12", "name": "پرداخت و کیف پول",       "icon": "👛", "color": "#2563eb", "sort_order": 12, "created_at": "2026-05-28T00:00:00.000Z" },
-  { "id": "c13", "name": "بانک‌ها",               "icon": "🏦", "color": "#4338ca", "sort_order": 13, "created_at": "2026-05-28T00:00:00.000Z" },
-  { "id": "c14", "name": "فروشگاه و خرید",         "icon": "🛒", "color": "#e11d48", "sort_order": 14, "created_at": "2026-05-28T00:00:00.000Z" },
-  { "id": "c15", "name": "سفارش غذا",             "icon": "🍔", "color": "#ea580c", "sort_order": 15, "created_at": "2026-05-28T00:00:00.000Z" },
-  { "id": "c16", "name": "حمل‌ونقل و نقشه",        "icon": "🗺️", "color": "#0891b2", "sort_order": 16, "created_at": "2026-05-28T00:00:00.000Z" },
-  { "id": "c17", "name": "سفر و گردشگری",          "icon": "✈️", "color": "#7c3aed", "sort_order": 17, "created_at": "2026-05-28T00:00:00.000Z" },
-  { "id": "c18", "name": "ابزارهای آنلاین",        "icon": "🛠️", "color": "#0891b2", "sort_order": 18, "created_at": "2026-05-28T00:00:00.000Z" },
-  { "id": "c19", "name": "آپلود فایل",             "icon": "📤", "color": "#6b7280", "sort_order": 19, "created_at": "2026-05-28T00:00:00.000Z" },
-  { "id": "c20", "name": "کدنویسی و میرورها",      "icon": "💻", "color": "#1d4ed8", "sort_order": 20, "created_at": "2026-05-28T00:00:00.000Z" },
-  { "id": "c21", "name": "بازی و نرم‌افزار",       "icon": "🎮", "color": "#7c3aed", "sort_order": 21, "created_at": "2026-05-28T00:00:00.000Z" },
-  { "id": "c22", "name": "کسب‌وکار",              "icon": "💼", "color": "#374151", "sort_order": 22, "created_at": "2026-05-28T00:00:00.000Z" },
-  { "id": "c23", "name": "خدمات خانه",             "icon": "🏠", "color": "#059669", "sort_order": 23, "created_at": "2026-05-28T00:00:00.000Z" },
-  { "id": "c24", "name": "کودک و نوجوان",          "icon": "🧒", "color": "#db2777", "sort_order": 24, "created_at": "2026-05-28T00:00:00.000Z" },
-  { "id": "c25", "name": "سلامت و پزشکی",          "icon": "❤️", "color": "#e11d48", "sort_order": 25, "created_at": "2026-05-28T00:00:00.000Z" },
-  { "id": "c26", "name": "بیمه",                  "icon": "🛡️", "color": "#2563eb", "sort_order": 26, "created_at": "2026-05-28T00:00:00.000Z" },
-  { "id": "c27", "name": "آموزش",                 "icon": "🎓", "color": "#7c3aed", "sort_order": 27, "created_at": "2026-05-28T00:00:00.000Z" },
-  { "id": "c28", "name": "دانشگاه‌ها",            "icon": "🏛️", "color": "#374151", "sort_order": 28, "created_at": "2026-05-28T00:00:00.000Z" },
-  { "id": "c29", "name": "خدمات دولتی",            "icon": "🏛", "color": "#059669", "sort_order": 29, "created_at": "2026-05-28T00:00:00.000Z" },
-  { "id": "c30", "name": "زیرنویس",               "icon": "📝", "color": "#6b7280", "sort_order": 30, "created_at": "2026-05-28T00:00:00.000Z" },
-  { "id": "c31", "name": "ایمیل داخلی",            "icon": "📧", "color": "#0891b2", "sort_order": 31, "created_at": "2026-05-28T00:00:00.000Z" },
-  { "id": "c32", "name": "دینی و مذهبی",           "icon": "🕌", "color": "#065f46", "sort_order": 32, "created_at": "2026-05-28T00:00:00.000Z" }
+  {
+    "id": "c01",
+    "name": "فیلم و سریال",
+    "icon": "🎬",
+    "color": "#e11d48",
+    "sort_order": 1,
+    "created_at": "2026-05-28T00:00:00.000Z"
+  },
+  {
+    "id": "c02",
+    "name": "موسیقی",
+    "icon": "🎵",
+    "color": "#7c3aed",
+    "sort_order": 2,
+    "created_at": "2026-05-28T00:00:00.000Z"
+  },
+  {
+    "id": "c03",
+    "name": "هوش مصنوعی",
+    "icon": "🤖",
+    "color": "#2563eb",
+    "sort_order": 3,
+    "created_at": "2026-05-28T00:00:00.000Z"
+  },
+  {
+    "id": "c04",
+    "name": "اخبار و رسانه",
+    "icon": "📰",
+    "color": "#dc2626",
+    "sort_order": 4,
+    "created_at": "2026-05-28T00:00:00.000Z"
+  },
+  {
+    "id": "c05",
+    "name": "ورزش",
+    "icon": "⚽",
+    "color": "#059669",
+    "sort_order": 5,
+    "created_at": "2026-05-28T00:00:00.000Z"
+  },
+  {
+    "id": "c06",
+    "name": "موتورهای جستجو",
+    "icon": "🔍",
+    "color": "#0891b2",
+    "sort_order": 6,
+    "created_at": "2026-05-28T00:00:00.000Z"
+  },
+  {
+    "id": "c07",
+    "name": "پیام‌رسان‌ها",
+    "icon": "💬",
+    "color": "#7c3aed",
+    "sort_order": 7,
+    "created_at": "2026-05-28T00:00:00.000Z"
+  },
+  {
+    "id": "c08",
+    "name": "کتاب و پادکست",
+    "icon": "📚",
+    "color": "#ca8a04",
+    "sort_order": 8,
+    "created_at": "2026-05-28T00:00:00.000Z"
+  },
+  {
+    "id": "c09",
+    "name": "صرافی ارز دیجیتال",
+    "icon": "₿",
+    "color": "#f59e0b",
+    "sort_order": 9,
+    "created_at": "2026-05-28T00:00:00.000Z"
+  },
+  {
+    "id": "c10",
+    "name": "مالی و بورس",
+    "icon": "📈",
+    "color": "#059669",
+    "sort_order": 10,
+    "created_at": "2026-05-28T00:00:00.000Z"
+  },
+  {
+    "id": "c11",
+    "name": "طلافروشی آنلاین",
+    "icon": "⭐",
+    "color": "#d97706",
+    "sort_order": 11,
+    "created_at": "2026-05-28T00:00:00.000Z"
+  },
+  {
+    "id": "c12",
+    "name": "پرداخت و کیف پول",
+    "icon": "👛",
+    "color": "#2563eb",
+    "sort_order": 12,
+    "created_at": "2026-05-28T00:00:00.000Z"
+  },
+  {
+    "id": "c13",
+    "name": "بانک‌ها",
+    "icon": "🏦",
+    "color": "#4338ca",
+    "sort_order": 13,
+    "created_at": "2026-05-28T00:00:00.000Z"
+  },
+  {
+    "id": "c14",
+    "name": "فروشگاه و خرید",
+    "icon": "🛒",
+    "color": "#e11d48",
+    "sort_order": 14,
+    "created_at": "2026-05-28T00:00:00.000Z"
+  },
+  {
+    "id": "c15",
+    "name": "سفارش غذا",
+    "icon": "🍔",
+    "color": "#ea580c",
+    "sort_order": 15,
+    "created_at": "2026-05-28T00:00:00.000Z"
+  },
+  {
+    "id": "c16",
+    "name": "حمل‌ونقل و نقشه",
+    "icon": "🗺️",
+    "color": "#0891b2",
+    "sort_order": 16,
+    "created_at": "2026-05-28T00:00:00.000Z"
+  },
+  {
+    "id": "c17",
+    "name": "سفر و گردشگری",
+    "icon": "✈️",
+    "color": "#7c3aed",
+    "sort_order": 17,
+    "created_at": "2026-05-28T00:00:00.000Z"
+  },
+  {
+    "id": "c18",
+    "name": "ابزارهای آنلاین",
+    "icon": "🛠️",
+    "color": "#0891b2",
+    "sort_order": 18,
+    "created_at": "2026-05-28T00:00:00.000Z"
+  },
+  {
+    "id": "c19",
+    "name": "آپلود فایل",
+    "icon": "📤",
+    "color": "#6b7280",
+    "sort_order": 19,
+    "created_at": "2026-05-28T00:00:00.000Z"
+  },
+  {
+    "id": "c20",
+    "name": "کدنویسی و میرورها",
+    "icon": "💻",
+    "color": "#1d4ed8",
+    "sort_order": 20,
+    "created_at": "2026-05-28T00:00:00.000Z"
+  },
+  {
+    "id": "c21",
+    "name": "بازی و نرم‌افزار",
+    "icon": "🎮",
+    "color": "#7c3aed",
+    "sort_order": 21,
+    "created_at": "2026-05-28T00:00:00.000Z"
+  },
+  {
+    "id": "c22",
+    "name": "کسب‌وکار",
+    "icon": "💼",
+    "color": "#374151",
+    "sort_order": 22,
+    "created_at": "2026-05-28T00:00:00.000Z"
+  },
+  {
+    "id": "c23",
+    "name": "خدمات خانه",
+    "icon": "🏠",
+    "color": "#059669",
+    "sort_order": 23,
+    "created_at": "2026-05-28T00:00:00.000Z"
+  },
+  {
+    "id": "c24",
+    "name": "کودک و نوجوان",
+    "icon": "🧒",
+    "color": "#db2777",
+    "sort_order": 24,
+    "created_at": "2026-05-28T00:00:00.000Z"
+  },
+  {
+    "id": "c25",
+    "name": "سلامت و پزشکی",
+    "icon": "❤️",
+    "color": "#e11d48",
+    "sort_order": 25,
+    "created_at": "2026-05-28T00:00:00.000Z"
+  },
+  {
+    "id": "c26",
+    "name": "بیمه",
+    "icon": "🛡️",
+    "color": "#2563eb",
+    "sort_order": 26,
+    "created_at": "2026-05-28T00:00:00.000Z"
+  },
+  {
+    "id": "c27",
+    "name": "آموزش",
+    "icon": "🎓",
+    "color": "#7c3aed",
+    "sort_order": 27,
+    "created_at": "2026-05-28T00:00:00.000Z"
+  },
+  {
+    "id": "c28",
+    "name": "دانشگاه‌ها",
+    "icon": "🏛️",
+    "color": "#374151",
+    "sort_order": 28,
+    "created_at": "2026-05-28T00:00:00.000Z"
+  },
+  {
+    "id": "c29",
+    "name": "خدمات دولتی",
+    "icon": "🏛",
+    "color": "#059669",
+    "sort_order": 29,
+    "created_at": "2026-05-28T00:00:00.000Z"
+  },
+  {
+    "id": "c30",
+    "name": "زیرنویس",
+    "icon": "📝",
+    "color": "#6b7280",
+    "sort_order": 30,
+    "created_at": "2026-05-28T00:00:00.000Z"
+  },
+  {
+    "id": "c31",
+    "name": "ایمیل داخلی",
+    "icon": "📧",
+    "color": "#0891b2",
+    "sort_order": 31,
+    "created_at": "2026-05-28T00:00:00.000Z"
+  },
+  {
+    "id": "c32",
+    "name": "دینی و مذهبی",
+    "icon": "🕌",
+    "color": "#065f46",
+    "sort_order": 32,
+    "created_at": "2026-05-28T00:00:00.000Z"
+  }
 ]

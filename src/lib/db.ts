@@ -73,6 +73,12 @@ export function deleteCategory(id: string): boolean {
 
 // ── Links ─────────────────────────────────────────────────────────────
 
+export type SocialLinks = {
+  Bale?: string;
+  Rubika?: string;
+  Eitaa?: string;
+};
+
 export type LinkRecord = {
   id: string;
   category_id: string;
@@ -86,6 +92,7 @@ export type LinkRecord = {
   offer_code: string;
   offer_type: string;
   sort_order: number;
+  socials: SocialLinks;
   icon?: string;
   created_at: string;
 };
@@ -110,8 +117,14 @@ function writeLinks(links: LinkRecord[]): void {
   fs.writeFileSync(LINKS_FILE, JSON.stringify(links, null, 2), 'utf-8');
 }
 
+// admin list — no icons (keeps response small ~105KB)
 export function getLinks(): Omit<LinkRecord, 'icon'>[] {
   return readLinks().map(({ icon: _icon, ...rest }) => rest);
+}
+
+// public page — includes icons so favicons render
+export function getLinksPublic(): LinkRecord[] {
+  return readLinks();
 }
 
 export function createLink(data: Omit<LinkRecord, 'id' | 'created_at' | 'icon'>): string {

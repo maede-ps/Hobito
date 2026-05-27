@@ -25,6 +25,7 @@ type CatForm = {
   color: string;
   sort_order: number;
 };
+type SocialLinks = { Bale: string; Rubika: string; Eitaa: string };
 type LinkItem = {
   id: string;
   title: string;
@@ -38,6 +39,7 @@ type LinkItem = {
   offer_text?: string;
   offer_code?: string;
   offer_type?: string;
+  socials?: Partial<SocialLinks>;
   created_at?: string;
 };
 type LinkForm = {
@@ -53,6 +55,7 @@ type LinkForm = {
   offer_text: string;
   offer_type: string;
   offer_code: string;
+  socials: SocialLinks;
 };
 
 const ROLE_LABELS: Record<Role, string> = {
@@ -137,6 +140,7 @@ const EMPTY_LINK_FORM: LinkForm = {
   offer_text: "",
   offer_type: "code",
   offer_code: "",
+  socials: { Bale: "", Rubika: "", Eitaa: "" },
 };
 
 export default function AdminPage() {
@@ -240,10 +244,15 @@ export default function AdminPage() {
       setLinkFormMsg({ type: "error", text: "عنوان، آدرس و دسته‌بندی الزامی است" });
       return;
     }
+    const socials: Partial<SocialLinks> = {};
+    if (linkForm.socials.Bale.trim()) socials.Bale = linkForm.socials.Bale.trim();
+    if (linkForm.socials.Rubika.trim()) socials.Rubika = linkForm.socials.Rubika.trim();
+    if (linkForm.socials.Eitaa.trim()) socials.Eitaa = linkForm.socials.Eitaa.trim();
     const payload = {
       ...linkForm,
       is_pinned: linkForm.is_pinned ? 1 : 0,
       has_offer: linkForm.has_offer ? 1 : 0,
+      socials,
     };
     if (editingLink) {
       const res = await fetch("/api/links", {
@@ -305,6 +314,11 @@ export default function AdminPage() {
       offer_text: link.offer_text ?? "",
       offer_type: link.offer_type ?? "code",
       offer_code: link.offer_code ?? "",
+      socials: {
+        Bale: link.socials?.Bale ?? "",
+        Rubika: link.socials?.Rubika ?? "",
+        Eitaa: link.socials?.Eitaa ?? "",
+      },
     } : EMPTY_LINK_FORM);
     setLinkFormMsg(null);
     setShowLinkForm(true);
@@ -912,6 +926,26 @@ export default function AdminPage() {
                     )}
                   </div>
                 )}
+              </div>
+
+              {/* Socials section */}
+              <div className="rounded-xl border border-blue-100 bg-blue-50/40 p-3 space-y-2">
+                <p className="text-xs font-medium text-blue-700">شبکه‌های اجتماعی داخلی (اختیاری)</p>
+                {(["Bale", "Rubika", "Eitaa"] as const).map(key => (
+                  <div key={key} className="flex items-center gap-2">
+                    <span className="text-xs text-gray-500 w-14 shrink-0">
+                      {key === "Bale" ? "بله" : key === "Rubika" ? "روبیکا" : "ایتا"}
+                    </span>
+                    <input
+                      type="url"
+                      value={linkForm.socials[key]}
+                      onChange={e => setLinkForm({ ...linkForm, socials: { ...linkForm.socials, [key]: e.target.value } })}
+                      placeholder="https://"
+                      dir="ltr"
+                      className="flex-1 px-3 py-2 rounded-lg border border-blue-100 text-xs focus:outline-none focus:ring-2 focus:ring-blue-200 bg-white"
+                    />
+                  </div>
+                ))}
               </div>
 
               {linkFormMsg && (

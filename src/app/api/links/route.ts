@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getLinks, createLink, updateLink, deleteLink } from '@/lib/db';
+import { getLinks, getLinksPublic, createLink, updateLink, deleteLink } from '@/lib/db';
 
-export async function GET() {
-  return NextResponse.json(getLinks());
+export async function GET(req: NextRequest) {
+  const isPublic = req.nextUrl.searchParams.get('public') === '1';
+  return NextResponse.json(isPublic ? getLinksPublic() : getLinks());
 }
 
 export async function POST(req: NextRequest) {
@@ -19,6 +20,7 @@ export async function POST(req: NextRequest) {
     offer_code: data.offer_code ?? '',
     offer_type: data.offer_type ?? 'code',
     sort_order: data.sort_order ?? 0,
+    socials: data.socials ?? {},
   });
   return NextResponse.json({ id }, { status: 201 });
 }
