@@ -100,7 +100,7 @@ export default function GuessNumber() {
   return (
     <section className="mx-auto w-full max-w-xl rounded-[2rem] border border-blue-300/30 bg-[#0c101cbf] p-5 shadow-2xl shadow-black/50 backdrop-blur-2xl sm:p-8">
       <div className="text-center">
-        <h2 className="text-3xl font-black leading-tight text-transparent [-webkit-background-clip:text] [background-clip:text]">
+        <h2 className="text-3xl font-black leading-tight  [-webkit-background-clip:text] [background-clip:text]">
           🔢 حدس عدد مخفی
         </h2>
         <p className="mt-2 text-sm text-slate-400">

@@ -30,7 +30,7 @@ export default function GameDetailLayout({
               <p className="mb-3 text-sm font-semibold text-blue-200">
                 {kicker}
               </p>
-              <h1 className="text-4xl font-black leading-tight tracking-normal text-transparent  [-webkit-background-clip:text] [background-clip:text] sm:text-5xl">
+              <h1 className="text-4xl font-black leading-tight tracking-normal   [-webkit-background-clip:text] [background-clip:text] sm:text-5xl">
                 {icon} {title}
               </h1>
               <p className="mt-4 max-w-3xl text-base leading-8 text-slate-300">
