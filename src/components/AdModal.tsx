@@ -28,9 +28,19 @@ export function AdModal({ onClose, darkMode = false }: AdModalProps) {
     e.preventDefault();
     if (!form.contact.trim()) { setError("اطلاعات تماس الزامی است"); return; }
     setLoading(true); setError("");
-    await new Promise(r => setTimeout(r, 800));
-    setLoading(false);
-    setDone(true);
+    try {
+      const res = await fetch("/api/ad-requests", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      if (!res.ok) throw new Error();
+      setDone(true);
+    } catch {
+      setError("خطا در ارسال. لطفاً دوباره تلاش کنید");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

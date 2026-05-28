@@ -97,11 +97,6 @@ const SAMPLE_PENDING: PendingLink[] = [
   { id: "p4", title: "سایت ناشناس", url: "https://unknown.example.com", suggested_category: "", submitter_name: "", description: "", status: "rejected", created_at: "2026-05-15T16:45:00Z" },
 ];
 
-const SAMPLE_AD_REQUESTS: AdRequest[] = [
-  { id: "a1", name: "شرکت تکنولوژی پارس", contact: "info@parstech.ir", message: "می‌خواهیم در دسته ابزارهای آنلاین تبلیغ داشته باشیم. لطفاً با ما تماس بگیرید.", created_at: "2026-05-25T11:20:00Z" },
-  { id: "a2", name: "مهدی احمدی", contact: "09121234567", message: "تبلیغ فروشگاه اینترنتی ساعت و زیورآلات", created_at: "2026-05-26T08:00:00Z" },
-  { id: "a3", name: "", contact: "hello@startup.io", message: "", created_at: "2026-05-27T15:30:00Z" },
-];
 
 const roleColor = (role: Role) => {
   if (role === "superadmin") return "#e11d48";
@@ -206,7 +201,8 @@ export default function AdminPage() {
   const [approveCatId, setApproveCatId] = useState("");
 
   // Ad / partnership requests
-  const [adRequests, setAdRequests] = useState<AdRequest[]>(SAMPLE_AD_REQUESTS);
+  const [adRequests, setAdRequests] = useState<AdRequest[]>([]);
+  const [loadingAds, setLoadingAds] = useState(false);
 
   // Settings
   const [siteSettings, setSiteSettings] = useState({
@@ -256,6 +252,14 @@ export default function AdminPage() {
       .then(r => r.json())
       .then((data: Category[]) => { setCategories(data); setLoadingCategories(false); })
       .catch(() => setLoadingCategories(false));
+  }, []);
+
+  useEffect(() => {
+    setLoadingAds(true);
+    fetch("/api/ad-requests")
+      .then(r => r.json())
+      .then((data: AdRequest[]) => { setAdRequests(data); setLoadingAds(false); })
+      .catch(() => setLoadingAds(false));
   }, []);
 
   const openCategoryForm = (cat?: Category) => {
@@ -318,7 +322,10 @@ export default function AdminPage() {
   };
   const rejectPending = (id: string) => setPendingLinks(prev => prev.map(p => p.id === id ? { ...p, status: "rejected" } : p));
   const deletePending = (id: string) => setPendingLinks(prev => prev.filter(p => p.id !== id));
-  const deleteAdRequest = (id: string) => setAdRequests(prev => prev.filter(r => r.id !== id));
+  const deleteAdRequest = async (id: string) => {
+    setAdRequests(prev => prev.filter(r => r.id !== id));
+    await fetch("/api/ad-requests", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
+  };
 
   const saveLinkItem = async () => {
     if (!linkForm.title.trim() || !linkForm.url.trim() || !linkForm.category_id) {
@@ -900,6 +907,14 @@ export default function AdminPage() {
                 </span>
               </div>
             </div>
+            {loadingAds ? (
+              <div className="flex justify-center py-16">
+                <svg className="w-6 h-6 animate-spin text-gray-300" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+                </svg>
+              </div>
+            ) : null}
             <div className="space-y-3">
               {adRequests.map(r => (
                 <div key={r.id} className="bg-white rounded-2xl border border-gray-100 p-4">
