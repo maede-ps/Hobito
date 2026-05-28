@@ -572,7 +572,7 @@ export default function LinksPage() {
               © {new Date().getFullYear()} همیار لینک
             </span>
             <a
-              href="/admin"
+              href="/admin/login"
               className="text-[11px] transition hover:opacity-70"
               style={{ color: textFaint }}
             >
