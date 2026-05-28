@@ -26,6 +26,23 @@ type CatForm = {
   sort_order: number;
 };
 type SocialLinks = { Bale: string; Rubika: string; Eitaa: string };
+type PendingLink = {
+  id: string;
+  title: string;
+  url: string;
+  suggested_category?: string;
+  submitter_name?: string;
+  description?: string;
+  status: "pending" | "approved" | "rejected";
+  created_at: string;
+};
+type AdRequest = {
+  id: string;
+  name?: string;
+  contact: string;
+  message?: string;
+  created_at: string;
+};
 type LinkItem = {
   id: string;
   title: string;
@@ -72,6 +89,19 @@ const INITIAL_ADMIN_USERS: AdminUser[] = [
 
 
 const PRESET_COLORS = ["#e11d48", "#2563eb", "#7c3aed", "#16a34a", "#f97316", "#0891b2", "#db2777", "#4f46e5"];
+
+const SAMPLE_PENDING: PendingLink[] = [
+  { id: "p1", title: "یوتیوب", url: "https://youtube.com", suggested_category: "فیلم و سریال", submitter_name: "علی محمدی", description: "پلتفرم ویدیو یوتیوب", status: "pending", created_at: "2026-05-20T10:30:00Z" },
+  { id: "p2", title: "تلگرام", url: "https://telegram.org", suggested_category: "پیام‌رسان‌ها", submitter_name: "", description: "", status: "pending", created_at: "2026-05-21T14:15:00Z" },
+  { id: "p3", title: "دیجی‌کالا", url: "https://digikala.com", suggested_category: "فروشگاه و خرید", submitter_name: "سارا رضایی", description: "بزرگترین فروشگاه آنلاین ایران", status: "approved", created_at: "2026-05-18T09:00:00Z" },
+  { id: "p4", title: "سایت ناشناس", url: "https://unknown.example.com", suggested_category: "", submitter_name: "", description: "", status: "rejected", created_at: "2026-05-15T16:45:00Z" },
+];
+
+const SAMPLE_AD_REQUESTS: AdRequest[] = [
+  { id: "a1", name: "شرکت تکنولوژی پارس", contact: "info@parstech.ir", message: "می‌خواهیم در دسته ابزارهای آنلاین تبلیغ داشته باشیم. لطفاً با ما تماس بگیرید.", created_at: "2026-05-25T11:20:00Z" },
+  { id: "a2", name: "مهدی احمدی", contact: "09121234567", message: "تبلیغ فروشگاه اینترنتی ساعت و زیورآلات", created_at: "2026-05-26T08:00:00Z" },
+  { id: "a3", name: "", contact: "hello@startup.io", message: "", created_at: "2026-05-27T15:30:00Z" },
+];
 
 const roleColor = (role: Role) => {
   if (role === "superadmin") return "#e11d48";
@@ -170,6 +200,14 @@ export default function AdminPage() {
   const [linkForm, setLinkForm] = useState<LinkForm>(EMPTY_LINK_FORM);
   const [linkFormMsg, setLinkFormMsg] = useState<{ type: "ok" | "error"; text: string } | null>(null);
 
+  // Pending suggestions
+  const [pendingLinks, setPendingLinks] = useState<PendingLink[]>(SAMPLE_PENDING);
+  const [approvingId, setApprovingId] = useState<string | null>(null);
+  const [approveCatId, setApproveCatId] = useState("");
+
+  // Ad / partnership requests
+  const [adRequests, setAdRequests] = useState<AdRequest[]>(SAMPLE_AD_REQUESTS);
+
   useEffect(() => {
     setLoadingLinks(true);
     fetch("/api/links")
@@ -238,6 +276,15 @@ export default function AdminPage() {
     });
     setCategories(cats => cats.filter(c => c.id !== id));
   };
+
+  const approvePending = (id: string, catId: string) => {
+    setPendingLinks(prev => prev.map(p => p.id === id ? { ...p, status: "approved" } : p));
+    setApprovingId(null);
+    setApproveCatId("");
+  };
+  const rejectPending = (id: string) => setPendingLinks(prev => prev.map(p => p.id === id ? { ...p, status: "rejected" } : p));
+  const deletePending = (id: string) => setPendingLinks(prev => prev.filter(p => p.id !== id));
+  const deleteAdRequest = (id: string) => setAdRequests(prev => prev.filter(r => r.id !== id));
 
   const saveLinkItem = async () => {
     if (!linkForm.title.trim() || !linkForm.url.trim() || !linkForm.category_id) {
@@ -412,6 +459,22 @@ export default function AdminPage() {
             >
               {tab.icon}
               {tab.label}
+              {tab.id === "pending" && pendingLinks.filter(p => p.status === "pending").length > 0 && (
+                <span
+                  className="text-[10px] px-1.5 py-0.5 rounded-full font-bold min-w-[18px] text-center leading-none"
+                  style={{ background: activeTab === "pending" ? "rgba(255,255,255,0.3)" : "#f97316", color: activeTab === "pending" ? "#fff" : "#fff" }}
+                >
+                  {pendingLinks.filter(p => p.status === "pending").length}
+                </span>
+              )}
+              {tab.id === "contacts" && adRequests.length > 0 && (
+                <span
+                  className="text-[10px] px-1.5 py-0.5 rounded-full font-bold min-w-[18px] text-center leading-none"
+                  style={{ background: activeTab === "contacts" ? "rgba(255,255,255,0.3)" : "#3b82f6", color: "#fff" }}
+                >
+                  {adRequests.length}
+                </span>
+              )}
             </button>
           ))}
         </div>
@@ -667,6 +730,185 @@ export default function AdminPage() {
                 ))}
               </div>
             )}
+          </div>
+        ) : activeTab === "pending" ? (
+          <div>
+            <div className="flex justify-between items-center mb-4 gap-3">
+              <div>
+                <span className="text-sm font-bold text-gray-700">پیشنهادهای لینک</span>
+                <span className="text-xs text-gray-400 mr-2">
+                  {pendingLinks.filter(p => p.status === "pending").length.toLocaleString("fa-IR")} در انتظار بررسی
+                </span>
+              </div>
+            </div>
+            <div className="space-y-3">
+              {pendingLinks.map(p => {
+                const statusColor = p.status === "approved" ? "#16a34a" : p.status === "rejected" ? "#dc2626" : "#d97706";
+                const statusLabel = p.status === "approved" ? "تایید شده" : p.status === "rejected" ? "رد شده" : "در انتظار";
+                return (
+                  <div key={p.id} className="bg-white rounded-2xl border border-gray-100 p-4">
+                    <div className="flex items-start gap-3">
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap mb-1">
+                          <span className="text-sm font-semibold text-gray-800">{p.title}</span>
+                          <span
+                            className="text-[10px] px-2 py-0.5 rounded-full font-medium"
+                            style={{ background: statusColor + "15", color: statusColor }}
+                          >
+                            {statusLabel}
+                          </span>
+                          {p.suggested_category && (
+                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">
+                              {p.suggested_category}
+                            </span>
+                          )}
+                        </div>
+                        <a
+                          href={p.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-xs text-blue-500 hover:underline block truncate"
+                          dir="ltr"
+                        >
+                          {p.url}
+                        </a>
+                        {p.submitter_name && (
+                          <div className="text-[11px] text-gray-400 mt-1">پیشنهاد دهنده: {p.submitter_name}</div>
+                        )}
+                        {p.description && (
+                          <div className="text-[11px] text-gray-500 mt-0.5">{p.description}</div>
+                        )}
+                        <div className="text-[10px] text-gray-300 mt-1">
+                          {new Date(p.created_at).toLocaleDateString("fa-IR")}
+                        </div>
+                      </div>
+                      <div className="flex flex-col gap-1 shrink-0">
+                        <button
+                          onClick={() => deletePending(p.id)}
+                          title="حذف"
+                          className="w-7 h-7 flex items-center justify-center rounded-lg text-red-400 hover:bg-red-50 transition"
+                        >
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <polyline points="3 6 5 6 21 6" />
+                            <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" />
+                            <path d="M10 11v6M14 11v6" />
+                            <path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2" />
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+                    {p.status === "pending" && (
+                      <div className="mt-3 pt-3 border-t border-gray-100">
+                        {approvingId === p.id ? (
+                          <div className="flex gap-2 items-center flex-wrap">
+                            <select
+                              value={approveCatId}
+                              onChange={e => setApproveCatId(e.target.value)}
+                              className="flex-1 min-w-[140px] px-3 py-1.5 rounded-xl border border-gray-200 text-xs focus:outline-none focus:ring-2 focus:ring-green-200 bg-white text-gray-600"
+                            >
+                              <option value="">انتخاب دسته‌بندی...</option>
+                              {categories.map(c => (
+                                <option key={c.id} value={c.id}>{c.icon} {c.name}</option>
+                              ))}
+                            </select>
+                            <button
+                              onClick={() => approvePending(p.id, approveCatId)}
+                              disabled={!approveCatId}
+                              className="px-3 py-1.5 text-white rounded-xl text-xs font-medium transition disabled:opacity-50"
+                              style={{ background: "#16a34a" }}
+                            >
+                              تایید نهایی
+                            </button>
+                            <button
+                              onClick={() => { setApprovingId(null); setApproveCatId(""); }}
+                              className="px-3 py-1.5 bg-gray-100 text-gray-600 rounded-xl text-xs font-medium transition hover:bg-gray-200"
+                            >
+                              انصراف
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="flex gap-2">
+                            <button
+                              onClick={() => { setApprovingId(p.id); setApproveCatId(""); }}
+                              className="px-3 py-1.5 text-white rounded-xl text-xs font-medium transition"
+                              style={{ background: "#16a34a" }}
+                            >
+                              تایید
+                            </button>
+                            <button
+                              onClick={() => rejectPending(p.id)}
+                              className="px-3 py-1.5 text-white rounded-xl text-xs font-medium transition"
+                              style={{ background: "#dc2626" }}
+                            >
+                              رد
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+              {pendingLinks.length === 0 && (
+                <div className="bg-white rounded-2xl border border-gray-100 p-12 text-center">
+                  <p className="text-sm text-gray-400">پیشنهادی وجود ندارد</p>
+                </div>
+              )}
+            </div>
+          </div>
+        ) : activeTab === "contacts" ? (
+          <div>
+            <div className="flex justify-between items-center mb-4 gap-3">
+              <div>
+                <span className="text-sm font-bold text-gray-700">درخواست‌های همکاری تبلیغاتی</span>
+                <span className="text-xs text-gray-400 mr-2">
+                  {adRequests.length.toLocaleString("fa-IR")} درخواست
+                </span>
+              </div>
+            </div>
+            <div className="space-y-3">
+              {adRequests.map(r => (
+                <div key={r.id} className="bg-white rounded-2xl border border-gray-100 p-4">
+                  <div className="flex items-start gap-3">
+                    <div
+                      className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 font-bold text-sm"
+                      style={{ background: "#3b82f615", color: "#3b82f6" }}
+                    >
+                      {(r.name || r.contact).charAt(0).toUpperCase()}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      {r.name && (
+                        <div className="text-sm font-semibold text-gray-800 mb-0.5">{r.name}</div>
+                      )}
+                      <div className="text-xs text-blue-500 font-mono" dir="ltr">{r.contact}</div>
+                      {r.message && (
+                        <div className="text-[11px] text-gray-500 mt-1.5 leading-relaxed">{r.message}</div>
+                      )}
+                      <div className="text-[10px] text-gray-300 mt-1">
+                        {new Date(r.created_at).toLocaleDateString("fa-IR")}
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => deleteAdRequest(r.id)}
+                      title="حذف"
+                      className="w-7 h-7 flex items-center justify-center rounded-lg text-red-400 hover:bg-red-50 transition shrink-0"
+                    >
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <polyline points="3 6 5 6 21 6" />
+                        <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" />
+                        <path d="M10 11v6M14 11v6" />
+                        <path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              ))}
+              {adRequests.length === 0 && (
+                <div className="bg-white rounded-2xl border border-gray-100 p-12 text-center">
+                  <p className="text-sm text-gray-400">درخواستی وجود ندارد</p>
+                </div>
+              )}
+            </div>
           </div>
         ) : activeTab === "users" ? (
           <div>
