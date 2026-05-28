@@ -173,6 +173,8 @@ export default function AdminPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loadingCategories, setLoadingCategories] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
+  const [dragCatId, setDragCatId] = useState<string | null>(null);
+  const [dragOverCatId, setDragOverCatId] = useState<string | null>(null);
   const [catForm, setCatForm] = useState<CatForm>({ name: "", icon: "📁", color: "#e11d48", sort_order: 0 });
   const [catFormMsg, setCatFormMsg] = useState<{ type: "ok" | "error"; text: string } | null>(null);
   const [userForm, setUserForm] = useState({ username: "", password: "", role: "link_manager" as Role });
@@ -284,6 +286,24 @@ export default function AdminPage() {
       .then((data: typeof siteSettings) => setSiteSettings(s => ({ ...s, ...data })))
       .catch(() => {});
   }, []);
+
+  const onCatDrop = async (targetId: string) => {
+    if (!dragCatId || dragCatId === targetId) { setDragCatId(null); setDragOverCatId(null); return; }
+    const from = categories.findIndex(c => c.id === dragCatId);
+    const to = categories.findIndex(c => c.id === targetId);
+    if (from === -1 || to === -1) return;
+    const reordered = [...categories];
+    const [moved] = reordered.splice(from, 1);
+    reordered.splice(to, 0, moved);
+    const updated = reordered.map((c, i) => ({ ...c, sort_order: i + 1 }));
+    setCategories(updated);
+    setDragCatId(null); setDragOverCatId(null);
+    await Promise.all(
+      updated
+        .filter(c => categories.find(o => o.id === c.id)?.sort_order !== c.sort_order)
+        .map(c => fetch("/api/categories", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: c.id, name: c.name, icon: c.icon, color: c.color, sort_order: c.sort_order }) }))
+    );
+  };
 
   const openCategoryForm = (cat?: Category) => {
     setEditingCategory(cat ?? null);
@@ -747,13 +767,29 @@ export default function AdminPage() {
                 {categories.map((category, index) => (
                   <div
                     key={category.id}
+                    draggable
+                    onDragStart={() => setDragCatId(category.id)}
+                    onDragOver={e => { e.preventDefault(); setDragOverCatId(category.id); }}
+                    onDragLeave={() => setDragOverCatId(null)}
+                    onDrop={() => onCatDrop(category.id)}
+                    onDragEnd={() => { setDragCatId(null); setDragOverCatId(null); }}
                     className="bg-white rounded-2xl border flex flex-col shadow-sm transition-all"
-                    style={{ borderColor: category.color + "30" }}
+                    style={{
+                      borderColor: dragOverCatId === category.id ? category.color + "80" : category.color + "30",
+                      opacity: dragCatId === category.id ? 0.45 : 1,
+                      boxShadow: dragOverCatId === category.id ? `0 0 0 2px ${category.color}60` : undefined,
+                      cursor: "grab",
+                    }}
                   >
                     <div
                       className="flex items-center gap-2 px-3 py-2.5 border-b shrink-0 rounded-t-2xl"
                       style={{ borderColor: category.color + "18", background: `linear-gradient(135deg, ${category.color}0d 0%, ${category.color}06 100%)` }}
                     >
+                      <svg className="w-3 h-3 text-gray-300 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                        <circle cx="9" cy="7" r="1.5"/><circle cx="15" cy="7" r="1.5"/>
+                        <circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/>
+                        <circle cx="9" cy="17" r="1.5"/><circle cx="15" cy="17" r="1.5"/>
+                      </svg>
                       <span
                         className="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 text-sm"
                         style={{ backgroundColor: category.color + "22", color: category.color }}
@@ -770,7 +806,7 @@ export default function AdminPage() {
                     </div>
 
                     <div className="flex items-center justify-between px-3 py-2 shrink-0">
-                      <span className="text-[10px] text-gray-300">#{(index + 1).toLocaleString("fa-IR")} · ترتیب {category.sort_order}</span>
+                      <span className="text-[10px] text-gray-300">#{(index + 1).toLocaleString("fa-IR")}</span>
                       <div className="flex gap-1">
                         <button
                           onClick={() => openCategoryForm(category)}
