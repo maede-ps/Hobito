@@ -10,17 +10,30 @@ export default function AdminLoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
     if (!username.trim() || !password.trim()) {
       setError("نام کاربری و رمز عبور الزامی است");
       return;
     }
     setError("");
     setLoading(true);
-    setTimeout(() => {
+    try {
+      const res = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: username.trim(), password }),
+      });
+      if (res.ok) {
+        router.push("/admin");
+      } else {
+        const d = await res.json();
+        setError(d.error || "خطا در ورود");
+      }
+    } catch {
+      setError("خطا در اتصال به سرور");
+    } finally {
       setLoading(false);
-      router.push("/admin");
-    }, 600);
+    }
   };
 
   return (

@@ -90,12 +90,6 @@ const INITIAL_ADMIN_USERS: AdminUser[] = [
 
 const PRESET_COLORS = ["#e11d48", "#2563eb", "#7c3aed", "#16a34a", "#f97316", "#0891b2", "#db2777", "#4f46e5"];
 
-const SAMPLE_PENDING: PendingLink[] = [
-  { id: "p1", title: "یوتیوب", url: "https://youtube.com", suggested_category: "فیلم و سریال", submitter_name: "علی محمدی", description: "پلتفرم ویدیو یوتیوب", status: "pending", created_at: "2026-05-20T10:30:00Z" },
-  { id: "p2", title: "تلگرام", url: "https://telegram.org", suggested_category: "پیام‌رسان‌ها", submitter_name: "", description: "", status: "pending", created_at: "2026-05-21T14:15:00Z" },
-  { id: "p3", title: "دیجی‌کالا", url: "https://digikala.com", suggested_category: "فروشگاه و خرید", submitter_name: "سارا رضایی", description: "بزرگترین فروشگاه آنلاین ایران", status: "approved", created_at: "2026-05-18T09:00:00Z" },
-  { id: "p4", title: "سایت ناشناس", url: "https://unknown.example.com", suggested_category: "", submitter_name: "", description: "", status: "rejected", created_at: "2026-05-15T16:45:00Z" },
-];
 
 
 const roleColor = (role: Role) => {
@@ -196,7 +190,8 @@ export default function AdminPage() {
   const [linkFormMsg, setLinkFormMsg] = useState<{ type: "ok" | "error"; text: string } | null>(null);
 
   // Pending suggestions
-  const [pendingLinks, setPendingLinks] = useState<PendingLink[]>(SAMPLE_PENDING);
+  const [pendingLinks, setPendingLinks] = useState<PendingLink[]>([]);
+  const [loadingPending, setLoadingPending] = useState(false);
   const [approvingId, setApprovingId] = useState<string | null>(null);
   const [approveCatId, setApproveCatId] = useState("");
 
@@ -218,16 +213,29 @@ export default function AdminPage() {
   const [secMsg, setSecMsg] = useState<{ type: "ok" | "error"; text: string } | null>(null);
   const [secSaving, setSecSaving] = useState(false);
 
-  const saveSettings = () => {
+  const saveSettings = async () => {
     setSettingsSaving(true);
-    setTimeout(() => { setSettingsSaving(false); setSettingsSaved(true); setTimeout(() => setSettingsSaved(false), 2500); }, 700);
+    await fetch("/api/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(siteSettings) });
+    setSettingsSaving(false); setSettingsSaved(true); setTimeout(() => setSettingsSaved(false), 2500);
   };
 
-  const saveSecuritySettings = () => {
+  const saveSecuritySettings = async () => {
     if (!secForm.current_password) { setSecMsg({ type: "error", text: "رمز فعلی الزامی است" }); return; }
     if (secForm.new_password && secForm.new_password !== secForm.confirm_password) { setSecMsg({ type: "error", text: "رمز جدید و تکرار آن یکسان نیستند" }); return; }
     setSecSaving(true);
-    setTimeout(() => { setSecSaving(false); setSecMsg({ type: "ok", text: "تنظیمات امنیتی ذخیره شد" }); }, 700);
+    const res = await fetch("/api/settings", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ _changePassword: true, current_password: secForm.current_password, new_username: secForm.new_username, new_password: secForm.new_password }),
+    });
+    setSecSaving(false);
+    if (res.ok) {
+      setSecMsg({ type: "ok", text: "تنظیمات امنیتی ذخیره شد" });
+      setSecForm({ current_password: "", new_username: "", new_password: "", confirm_password: "" });
+    } else {
+      const d = await res.json();
+      setSecMsg({ type: "error", text: d.error || "خطا در ذخیره" });
+    }
   };
 
   const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -260,6 +268,21 @@ export default function AdminPage() {
       .then(r => r.json())
       .then((data: AdRequest[]) => { setAdRequests(data); setLoadingAds(false); })
       .catch(() => setLoadingAds(false));
+  }, []);
+
+  useEffect(() => {
+    setLoadingPending(true);
+    fetch("/api/suggestions")
+      .then(r => r.json())
+      .then((data: PendingLink[]) => { setPendingLinks(data); setLoadingPending(false); })
+      .catch(() => setLoadingPending(false));
+  }, []);
+
+  useEffect(() => {
+    fetch("/api/settings")
+      .then(r => r.json())
+      .then((data: typeof siteSettings) => setSiteSettings(s => ({ ...s, ...data })))
+      .catch(() => {});
   }, []);
 
   const openCategoryForm = (cat?: Category) => {
@@ -315,13 +338,19 @@ export default function AdminPage() {
     setCategories(cats => cats.filter(c => c.id !== id));
   };
 
-  const approvePending = (id: string, catId: string) => {
+  const approvePending = async (id: string) => {
     setPendingLinks(prev => prev.map(p => p.id === id ? { ...p, status: "approved" } : p));
-    setApprovingId(null);
-    setApproveCatId("");
+    setApprovingId(null); setApproveCatId("");
+    await fetch("/api/suggestions", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, status: "approved" }) });
   };
-  const rejectPending = (id: string) => setPendingLinks(prev => prev.map(p => p.id === id ? { ...p, status: "rejected" } : p));
-  const deletePending = (id: string) => setPendingLinks(prev => prev.filter(p => p.id !== id));
+  const rejectPending = async (id: string) => {
+    setPendingLinks(prev => prev.map(p => p.id === id ? { ...p, status: "rejected" } : p));
+    await fetch("/api/suggestions", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, status: "rejected" }) });
+  };
+  const deletePending = async (id: string) => {
+    setPendingLinks(prev => prev.filter(p => p.id !== id));
+    await fetch("/api/suggestions", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
+  };
   const deleteAdRequest = async (id: string) => {
     setAdRequests(prev => prev.filter(r => r.id !== id));
     await fetch("/api/ad-requests", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
@@ -782,6 +811,14 @@ export default function AdminPage() {
                 </span>
               </div>
             </div>
+            {loadingPending ? (
+              <div className="flex justify-center py-16">
+                <svg className="w-6 h-6 animate-spin text-gray-300" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+                </svg>
+              </div>
+            ) : null}
             <div className="space-y-3">
               {pendingLinks.map(p => {
                 const statusColor = p.status === "approved" ? "#16a34a" : p.status === "rejected" ? "#dc2626" : "#d97706";
@@ -853,7 +890,7 @@ export default function AdminPage() {
                               ))}
                             </select>
                             <button
-                              onClick={() => approvePending(p.id, approveCatId)}
+                              onClick={() => approvePending(p.id)}
                               disabled={!approveCatId}
                               className="px-3 py-1.5 text-white rounded-xl text-xs font-medium transition disabled:opacity-50"
                               style={{ background: "#16a34a" }}
