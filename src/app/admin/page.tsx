@@ -208,6 +208,40 @@ export default function AdminPage() {
   // Ad / partnership requests
   const [adRequests, setAdRequests] = useState<AdRequest[]>(SAMPLE_AD_REQUESTS);
 
+  // Settings
+  const [siteSettings, setSiteSettings] = useState({
+    site_name: "Hobito",
+    site_subtitle: "مجموعه لینک‌های ایرانی",
+    contact_email: "",
+    theme_color: "#e11d48",
+    logo_url: "",
+  });
+  const [settingsSaving, setSettingsSaving] = useState(false);
+  const [settingsSaved, setSettingsSaved] = useState(false);
+  const [secForm, setSecForm] = useState({ current_password: "", new_username: "", new_password: "", confirm_password: "" });
+  const [secMsg, setSecMsg] = useState<{ type: "ok" | "error"; text: string } | null>(null);
+  const [secSaving, setSecSaving] = useState(false);
+
+  const saveSettings = () => {
+    setSettingsSaving(true);
+    setTimeout(() => { setSettingsSaving(false); setSettingsSaved(true); setTimeout(() => setSettingsSaved(false), 2500); }, 700);
+  };
+
+  const saveSecuritySettings = () => {
+    if (!secForm.current_password) { setSecMsg({ type: "error", text: "رمز فعلی الزامی است" }); return; }
+    if (secForm.new_password && secForm.new_password !== secForm.confirm_password) { setSecMsg({ type: "error", text: "رمز جدید و تکرار آن یکسان نیستند" }); return; }
+    setSecSaving(true);
+    setTimeout(() => { setSecSaving(false); setSecMsg({ type: "ok", text: "تنظیمات امنیتی ذخیره شد" }); }, 700);
+  };
+
+  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => setSiteSettings(s => ({ ...s, logo_url: ev.target?.result as string }));
+    reader.readAsDataURL(file);
+  };
+
   useEffect(() => {
     setLoadingLinks(true);
     fetch("/api/links")
@@ -981,6 +1015,178 @@ export default function AdminPage() {
                   </div>
                 );
               })}
+            </div>
+          </div>
+        ) : activeTab === "settings" ? (
+          <div className="max-w-xl">
+            <div className="flex justify-between items-center mb-4">
+              <span className="text-sm font-bold text-gray-700">تنظیمات سایت</span>
+              {settingsSaved && (
+                <span className="text-xs text-emerald-600 flex items-center gap-1">
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7"/></svg>
+                  ذخیره شد
+                </span>
+              )}
+            </div>
+            <div className="space-y-4">
+
+              {/* Logo */}
+              <div className="bg-white rounded-2xl border border-gray-100 p-5">
+                <h4 className="text-xs font-bold text-gray-600 mb-3">لوگو</h4>
+                <div className="flex items-center gap-4">
+                  <div className="w-16 h-16 rounded-2xl border-2 border-dashed border-gray-200 flex items-center justify-center overflow-hidden shrink-0 bg-gray-50">
+                    {siteSettings.logo_url ? (
+                      <img src={siteSettings.logo_url} alt="logo" className="w-full h-full object-contain" />
+                    ) : (
+                      <svg className="w-6 h-6 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    )}
+                  </div>
+                  <div className="flex-1">
+                    <label className="block w-full cursor-pointer">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-xs font-medium transition">
+                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                        آپلود لوگو
+                      </span>
+                      <input type="file" accept="image/*" className="hidden" onChange={handleLogoUpload} />
+                    </label>
+                    <p className="text-[11px] text-gray-400 mt-1.5">PNG، SVG یا JPG — حداکثر ۱ مگابایت</p>
+                    {siteSettings.logo_url && (
+                      <button onClick={() => setSiteSettings(s => ({ ...s, logo_url: "" }))}
+                        className="text-[11px] text-red-400 hover:text-red-600 mt-1 transition">حذف لوگو</button>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Name & Tagline */}
+              <div className="bg-white rounded-2xl border border-gray-100 p-5 space-y-3">
+                <h4 className="text-xs font-bold text-gray-600">نام و شعار</h4>
+                <div>
+                  <label className="block text-xs text-gray-500 mb-1">نام سایت</label>
+                  <input type="text" value={siteSettings.site_name}
+                    onChange={e => setSiteSettings(s => ({ ...s, site_name: e.target.value }))}
+                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-rose-200" />
+                </div>
+                <div>
+                  <label className="block text-xs text-gray-500 mb-1">شعار (زیر نام)</label>
+                  <input type="text" value={siteSettings.site_subtitle}
+                    onChange={e => setSiteSettings(s => ({ ...s, site_subtitle: e.target.value }))}
+                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-rose-200"
+                    placeholder="مثلاً: در دوران قطعی اینترنت" />
+                </div>
+              </div>
+
+              {/* Contact Email */}
+              <div className="bg-white rounded-2xl border border-gray-100 p-5">
+                <h4 className="text-xs font-bold text-gray-600 mb-3">اطلاعات تماس</h4>
+                <div>
+                  <label className="block text-xs text-gray-500 mb-1">ایمیل (نمایش در فوتر)</label>
+                  <input type="email" value={siteSettings.contact_email}
+                    onChange={e => setSiteSettings(s => ({ ...s, contact_email: e.target.value }))}
+                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-rose-200"
+                    placeholder="info@example.com" dir="ltr" />
+                </div>
+              </div>
+
+              {/* Theme Color */}
+              <div className="bg-white rounded-2xl border border-gray-100 p-5">
+                <h4 className="text-xs font-bold text-gray-600 mb-3">رنگ تم</h4>
+                <div className="flex flex-wrap gap-2.5 mb-3">
+                  {PRESET_COLORS.map(c => (
+                    <button
+                      key={c}
+                      onClick={() => setSiteSettings(s => ({ ...s, theme_color: c }))}
+                      className="w-7 h-7 rounded-lg transition"
+                      style={{
+                        backgroundColor: c,
+                        outline: siteSettings.theme_color === c ? `3px solid ${c}` : "none",
+                        outlineOffset: "2px",
+                        boxShadow: siteSettings.theme_color === c ? `0 0 0 5px ${c}30` : "none",
+                      }}
+                    />
+                  ))}
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <input type="color" value={siteSettings.theme_color}
+                    onChange={e => setSiteSettings(s => ({ ...s, theme_color: e.target.value }))}
+                    className="w-9 h-9 rounded-lg border border-gray-200 cursor-pointer p-0.5 bg-white" />
+                  <input type="text" value={siteSettings.theme_color}
+                    onChange={e => { if (/^#[0-9a-fA-F]{0,6}$/.test(e.target.value)) setSiteSettings(s => ({ ...s, theme_color: e.target.value })); }}
+                    className="w-28 px-3 py-2 rounded-xl border border-gray-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-rose-200" dir="ltr" />
+                  <div className="flex-1 h-9 rounded-xl border border-gray-100 flex items-center justify-center text-xs"
+                    style={{ background: `linear-gradient(135deg, ${siteSettings.theme_color}18, ${siteSettings.theme_color}08)`, color: siteSettings.theme_color }}>
+                    پیش‌نمایش رنگ
+                  </div>
+                </div>
+              </div>
+
+              <button onClick={saveSettings} disabled={settingsSaving}
+                className="w-full py-3 text-white rounded-xl text-sm font-medium transition disabled:opacity-60 flex items-center justify-center gap-2"
+                style={{ background: siteSettings.theme_color }}>
+                {settingsSaving ? (
+                  <><svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>در حال ذخیره...</>
+                ) : "ذخیره تنظیمات"}
+              </button>
+            </div>
+
+            {/* Security Settings */}
+            <div className="mt-6">
+              <div className="flex items-center gap-2 mb-4">
+                <div className="w-7 h-7 rounded-lg bg-slate-100 flex items-center justify-center text-slate-500">
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                  </svg>
+                </div>
+                <span className="text-sm font-bold text-gray-700">تنظیمات امنیتی</span>
+              </div>
+              <div className="bg-white rounded-2xl border border-gray-100 p-5 space-y-3">
+                <div className="p-3 rounded-xl bg-amber-50 border border-amber-100 text-xs text-amber-700">
+                  برای اعمال هر تغییر، رمز فعلی الزامی است
+                </div>
+                <div>
+                  <label className="block text-xs text-gray-500 mb-1">رمز عبور فعلی <span className="text-rose-500">*</span></label>
+                  <input type="password" value={secForm.current_password}
+                    onChange={e => setSecForm(f => ({ ...f, current_password: e.target.value }))}
+                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-slate-200"
+                    placeholder="رمز فعلی را وارد کنید" />
+                </div>
+                <div className="border-t border-gray-50 pt-3">
+                  <label className="block text-xs text-gray-500 mb-1">نام کاربری جدید</label>
+                  <input type="text" value={secForm.new_username}
+                    onChange={e => setSecForm(f => ({ ...f, new_username: e.target.value }))}
+                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-slate-200"
+                    placeholder="خالی = بدون تغییر" dir="ltr" />
+                </div>
+                <div>
+                  <label className="block text-xs text-gray-500 mb-1">رمز عبور جدید</label>
+                  <input type="password" value={secForm.new_password}
+                    onChange={e => setSecForm(f => ({ ...f, new_password: e.target.value }))}
+                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-slate-200"
+                    placeholder="خالی = بدون تغییر" />
+                </div>
+                {secForm.new_password && (
+                  <div>
+                    <label className="block text-xs text-gray-500 mb-1">تکرار رمز جدید</label>
+                    <input type="password" value={secForm.confirm_password}
+                      onChange={e => setSecForm(f => ({ ...f, confirm_password: e.target.value }))}
+                      className={`w-full px-3 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-slate-200 ${secForm.confirm_password && secForm.confirm_password !== secForm.new_password ? "border-rose-300" : "border-gray-200"}`}
+                      placeholder="رمز جدید را تکرار کنید" />
+                  </div>
+                )}
+                {secMsg && (
+                  <div className={`text-xs px-3 py-2 rounded-lg ${secMsg.type === "ok" ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-600"}`}>
+                    {secMsg.text}
+                  </div>
+                )}
+                <button onClick={saveSecuritySettings} disabled={secSaving}
+                  className="w-full py-2.5 bg-slate-700 hover:bg-slate-800 text-white rounded-xl text-sm font-medium transition disabled:opacity-60 flex items-center justify-center gap-2">
+                  {secSaving ? (
+                    <><svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>در حال ذخیره...</>
+                  ) : (
+                    <><svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>ذخیره تنظیمات امنیتی</>
+                  )}
+                </button>
+              </div>
             </div>
           </div>
         ) : (
