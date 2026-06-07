@@ -1,0 +1,22 @@
+[
+  {
+    "id": "sug-c83a82ea",
+    "title": "test4",
+    "url": "https://example.com",
+    "description": "",
+    "suggested_category": "مالی و بورس",
+    "submitter_name": "",
+    "status": "approved",
+    "created_at": "2026-06-01T05:35:33.589Z"
+  },
+  {
+    "id": "sug-f0ad7431",
+    "title": "test3",
+    "url": "test3.org",
+    "description": "",
+    "suggested_category": "صرافی ارز دیجیتال",
+    "submitter_name": "",
+    "status": "approved",
+    "created_at": "2026-05-28T01:04:18.395Z"
+  }
+]

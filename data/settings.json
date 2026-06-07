@@ -1,0 +1,35 @@
+{
+  "site_name": "Hobito",
+  "site_subtitle": "مجموعه لینک های مفید و کاربردی ایرانی",
+  "contact_email": "",
+  "theme_color": "#2563eb",
+  "logo_url": "",
+  "admin_username": "admin",
+  "admin_password": "admin123",
+  "admin_users": [
+    {
+      "id": 1780264874728,
+      "username": "linkmanager",
+      "password": "linklink",
+      "role": "link_manager"
+    },
+    {
+      "id": 1780264901695,
+      "username": "admanager",
+      "password": "adad",
+      "role": "sales_manager"
+    },
+    {
+      "id": 1780292373574,
+      "username": "test",
+      "password": "testtest",
+      "role": "link_manager"
+    },
+    {
+      "id": 1780292427638,
+      "username": "admanager2",
+      "password": "1234",
+      "role": "sales_manager"
+    }
+  ]
+}

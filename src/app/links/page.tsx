@@ -17,6 +17,32 @@ export default function LinksPage() {
   const [showSuggestionModal, setShowSuggestionModal] = useState(false);
   const isSearching = searchQuery.length > 0;
 
+  // Favorites
+  const [favorites, setFavorites] = useState<Set<string>>(new Set());
+  const [favoritesMode, setFavoritesMode] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("hobito_favorites");
+      if (saved) setFavorites(new Set(JSON.parse(saved) as string[]));
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("hobito_favorites", JSON.stringify([...favorites]));
+    } catch {}
+  }, [favorites]);
+
+  function toggleFavorite(linkId: string) {
+    setFavorites(prev => {
+      const next = new Set(prev);
+      if (next.has(linkId)) next.delete(linkId);
+      else next.add(linkId);
+      return next;
+    });
+  }
+
   const bg = darkMode
     ? "linear-gradient(135deg, #1a0d12 0%, #120d15 50%, #0e0e16 100%)"
     : `linear-gradient(135deg, ${PRIMARY}12 0%, ${PRIMARY}08 50%, #f8fafc 100%)`;
@@ -40,18 +66,22 @@ export default function LinksPage() {
     "--text-muted": textMuted,
     "--text-subtle": darkMode ? "#606078" : "#9ca3af",
   } as CSSProperties & Record<string, string>;
+
   const filteredCategories = categories
     .map((category) => ({
       ...category,
-      links: isSearching
-        ? category.links.filter(
-            (link) =>
-              link.title.includes(searchQuery) ||
-              link.url.toLowerCase().includes(searchQuery.toLowerCase()),
-          )
-        : category.links,
+      links: favoritesMode
+        ? category.links.filter(l => favorites.has(l.id))
+        : isSearching
+          ? category.links.filter(
+              (link) =>
+                link.title.includes(searchQuery) ||
+                link.url.toLowerCase().includes(searchQuery.toLowerCase()),
+            )
+          : category.links,
     }))
     .filter((category) => category.links.length > 0);
+
   const renderLinkIcon = (link: LinkItem) => {
     const icon = link.icon || link.title.charAt(0);
 
@@ -163,7 +193,10 @@ export default function LinksPage() {
               type="text"
               placeholder="جستجو در لینک‌ها..."
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                if (favoritesMode) setFavoritesMode(false);
+              }}
               className="w-full px-4 py-2.5 pr-10 rounded-xl border text-sm focus:outline-none transition"
               style={{
                 background: surface,
@@ -211,6 +244,33 @@ export default function LinksPage() {
               </svg>
             )}
           </div>
+
+          {/* Favorites toggle */}
+          <button
+            onClick={() => setFavoritesMode(v => !v)}
+            className="shrink-0 relative flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer"
+            title={favoritesMode ? "نمایش همه لینک‌ها" : "لینک‌های ذخیره‌شده"}
+            style={{
+              background: favoritesMode
+                ? "#ef4444"
+                : darkMode ? "rgba(255,255,255,0.07)" : "rgba(239,68,68,0.08)",
+              color: favoritesMode ? "#fff" : "#ef4444",
+              boxShadow: favoritesMode ? "0 4px 14px #ef444440" : "none",
+            }}
+          >
+            <svg
+              className="w-4 h-4 transition-transform"
+              fill={favoritesMode || favorites.size > 0 ? "currentColor" : "none"}
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              style={{ transform: favoritesMode ? "scale(1.15)" : "scale(1)" }}
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+            </svg>
+            <span className="hidden sm:inline text-xs font-bold">
+              {favoritesMode ? "علاقه‌مندی‌ها" : favorites.size > 0 ? String(favorites.size) : ""}
+            </span>
+          </button>
 
           {/* Dark mode toggle */}
           <button
@@ -293,6 +353,30 @@ export default function LinksPage() {
               <span className="text-xs" style={{ color: textMuted }}>در حال بارگذاری لینک‌ها...</span>
             </div>
           </div>
+        ) : favoritesMode && filteredCategories.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-24 gap-4">
+            <div
+              className="w-16 h-16 rounded-2xl flex items-center justify-center"
+              style={{ background: "#ef444415" }}
+            >
+              <svg className="w-8 h-8" style={{ color: "#ef4444" }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+              </svg>
+            </div>
+            <div className="text-center">
+              <p className="font-semibold text-sm" style={{ color: text }}>هنوز لینکی ذخیره نشده</p>
+              <p className="text-xs mt-1.5 leading-relaxed" style={{ color: textMuted }}>
+                روی آیکون ♡ کنار هر لینک کلیک کنید تا اینجا ذخیره بشه
+              </p>
+            </div>
+            <button
+              onClick={() => setFavoritesMode(false)}
+              className="text-xs px-4 py-2 rounded-xl font-medium transition cursor-pointer"
+              style={{ background: "#ef444415", color: "#ef4444" }}
+            >
+              بازگشت به همه لینک‌ها
+            </button>
+          </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
             {filteredCategories.map((category) => {
@@ -346,37 +430,62 @@ export default function LinksPage() {
                     {category.links.map((link, index) => {
                       const s = link.socials;
                       const hasSocials = s && (s.Bale || s.Rubika || s.Eitaa);
+                      const isFavorited = favorites.has(link.id);
                       return (
                         <div
                           key={link.id}
                           style={{ borderTop: index > 0 ? `1px solid ${divider}` : "none" }}
                         >
-                          <a
-                            href={link.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center gap-2 px-3 py-1.5 group cursor-pointer"
-                          >
-                            <span
-                              className="w-6 h-6 rounded-md flex items-center justify-center shrink-0 text-[10px] font-bold transition-transform duration-200 group-hover:scale-110"
-                              style={{ backgroundColor: category.color + (darkMode ? "25" : "12"), color: category.color }}
+                          <div className="flex items-center gap-1 px-3 py-1.5 group">
+                            <a
+                              href={link.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex-1 flex items-center gap-2 cursor-pointer min-w-0"
                             >
-                              {renderLinkIcon(link)}
-                            </span>
-                            <span
-                              className="flex-1 text-xs leading-tight group-hover:font-medium transition-all"
-                              style={{ color: text }}
+                              <span
+                                className="w-6 h-6 rounded-md flex items-center justify-center shrink-0 text-[10px] font-bold transition-transform duration-200 group-hover:scale-110"
+                                style={{ backgroundColor: category.color + (darkMode ? "25" : "12"), color: category.color }}
+                              >
+                                {renderLinkIcon(link)}
+                              </span>
+                              <span
+                                className="flex-1 text-xs leading-tight group-hover:font-medium transition-all truncate"
+                                style={{ color: text }}
+                              >
+                                {link.title}
+                              </span>
+                              <svg
+                                className="w-3 h-3 shrink-0 opacity-0 group-hover:opacity-100 transition-all duration-200 group-hover:-translate-x-0.5"
+                                style={{ color: category.color }}
+                                fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                              >
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                              </svg>
+                            </a>
+                            {/* Favorite button */}
+                            <button
+                              onClick={() => toggleFavorite(link.id)}
+                              className="shrink-0 w-5 h-5 flex items-center justify-center rounded transition-all cursor-pointer"
+                              title={isFavorited ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"}
+                              style={{
+                                opacity: isFavorited ? 1 : 0,
+                                color: isFavorited ? "#ef4444" : textMuted,
+                              }}
+                              onMouseEnter={e => { if (!isFavorited) (e.currentTarget as HTMLButtonElement).style.opacity = "1"; }}
+                              onMouseLeave={e => { if (!isFavorited) (e.currentTarget as HTMLButtonElement).style.opacity = "0"; }}
                             >
-                              {link.title}
-                            </span>
-                            <svg
-                              className="w-3 h-3 shrink-0 opacity-0 group-hover:opacity-100 transition-all duration-200 group-hover:-translate-x-0.5"
-                              style={{ color: category.color }}
-                              fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                            >
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                            </svg>
-                          </a>
+                              <svg
+                                className="w-3.5 h-3.5 transition-transform"
+                                fill={isFavorited ? "currentColor" : "none"}
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                                style={{ transform: isFavorited ? "scale(1.1)" : "scale(1)" }}
+                              >
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                              </svg>
+                            </button>
+                          </div>
                           {hasSocials && (
                             <div className="flex gap-1 px-3 pb-1.5">
                               {s?.Bale && (

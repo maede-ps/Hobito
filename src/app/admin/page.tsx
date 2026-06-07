@@ -1,7 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
+/* eslint-disable react-hooks/set-state-in-effect */
+
+import { useCallback, useState, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 type Tab = "links" | "categories" | "pending" | "contacts" | "users" | "settings";
 type Role = "superadmin" | "link_manager" | "sales_manager";
@@ -9,6 +12,17 @@ type AdminUser = {
   id: number;
   username: string;
   role: Role;
+};
+type Toast = {
+  id: number;
+  type: "ok" | "error" | "info";
+  text: string;
+};
+type ConfirmDialog = {
+  title: string;
+  text: string;
+  actionText: string;
+  onConfirm: () => void | Promise<void>;
 };
 type Category = {
   id: string;
@@ -32,6 +46,7 @@ type LinkItem = {
   url: string;
   category_id: string;
   sort_order: number;
+  icon?: string;
   description?: string;
   is_pinned?: number;
   pin_label?: string;
@@ -63,13 +78,6 @@ const ROLE_LABELS: Record<Role, string> = {
   link_manager: "مدیر لینک‌ها",
   sales_manager: "مدیر همکاری",
 };
-
-const INITIAL_ADMIN_USERS: AdminUser[] = [
-  { id: 1, username: "admin", role: "superadmin" },
-  { id: 2, username: "links.manager", role: "link_manager" },
-  { id: 3, username: "ads.manager", role: "sales_manager" },
-];
-
 
 const PRESET_COLORS = ["#e11d48", "#2563eb", "#7c3aed", "#16a34a", "#f97316", "#0891b2", "#db2777", "#4f46e5"];
 
@@ -127,6 +135,16 @@ const TABS: { id: Tab; label: string; icon?: React.ReactNode }[] = [
   },
 ];
 
+const ROLE_TABS: Record<Role, Tab[]> = {
+  superadmin: ["links", "categories", "pending", "contacts", "users", "settings"],
+  link_manager: ["links", "categories", "pending"],
+  sales_manager: ["contacts"],
+};
+
+const firstTabForRole = (role: Role) => ROLE_TABS[role][0];
+
+const canAccessTab = (role: Role, tab: Tab) => ROLE_TABS[role].includes(tab);
+
 const EMPTY_LINK_FORM: LinkForm = {
   title: "",
   url: "",
@@ -144,11 +162,16 @@ const EMPTY_LINK_FORM: LinkForm = {
 };
 
 export default function AdminPage() {
+  const router = useRouter();
+  const [currentUser, setCurrentUser] = useState<AdminUser | null>(null);
+  const [authChecked, setAuthChecked] = useState(false);
   const [activeTab, setActiveTab] = useState<Tab>("links");
-  const [adminUsers, setAdminUsers] = useState<AdminUser[]>(INITIAL_ADMIN_USERS);
+  const [adminUsers, setAdminUsers] = useState<AdminUser[]>([]);
   const [showUserForm, setShowUserForm] = useState(false);
   const [showCategoryForm, setShowCategoryForm] = useState(false);
   const [editingUser, setEditingUser] = useState<AdminUser | null>(null);
+  const [toasts, setToasts] = useState<Toast[]>([]);
+  const [confirmDialog, setConfirmDialog] = useState<ConfirmDialog | null>(null);
 
   // Categories state
   const [categories, setCategories] = useState<Category[]>([]);
@@ -169,6 +192,127 @@ export default function AdminPage() {
   const [editingLink, setEditingLink] = useState<LinkItem | null>(null);
   const [linkForm, setLinkForm] = useState<LinkForm>(EMPTY_LINK_FORM);
   const [linkFormMsg, setLinkFormMsg] = useState<{ type: "ok" | "error"; text: string } | null>(null);
+
+<<<<<<< HEAD
+=======
+  // Pending suggestions
+  const [pendingLinks, setPendingLinks] = useState<PendingLink[]>([]);
+  const [loadingPending, setLoadingPending] = useState(false);
+  const [approvingId, setApprovingId] = useState<string | null>(null);
+  const [approveCatId, setApproveCatId] = useState("");
+
+  // Ad / partnership requests
+  const [adRequests, setAdRequests] = useState<AdRequest[]>([]);
+  const [loadingAds, setLoadingAds] = useState(false);
+
+  // Settings
+  const [siteSettings, setSiteSettings] = useState({
+    site_name: "Hobito",
+    site_subtitle: "مجموعه لینک‌های ایرانی",
+    contact_email: "",
+    theme_color: "#e11d48",
+    logo_url: "",
+  });
+  const [settingsSaving, setSettingsSaving] = useState(false);
+  const [settingsSaved, setSettingsSaved] = useState(false);
+  const [secForm, setSecForm] = useState({ current_password: "", new_username: "", new_password: "", confirm_password: "" });
+  const [secMsg, setSecMsg] = useState<{ type: "ok" | "error"; text: string } | null>(null);
+  const [secSaving, setSecSaving] = useState(false);
+
+  const showToast = useCallback((type: Toast["type"], text: string) => {
+    const id = Date.now();
+    setToasts(prev => [...prev, { id, type, text }]);
+    setTimeout(() => setToasts(prev => prev.filter(toast => toast.id !== id)), 3500);
+  }, []);
+
+  const askConfirm = (dialog: ConfirmDialog) => setConfirmDialog(dialog);
+
+  const logout = () => {
+    window.localStorage.removeItem("hobito_admin_user");
+    router.push("/admin/login");
+  };
+
+  const generateFavicon = () => {
+    const rawUrl = linkForm.url.trim();
+    if (!rawUrl) {
+      showToast("error", "ابتدا آدرس لینک را وارد کنید");
+      return;
+    }
+    try {
+      const url = new URL(/^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`);
+      const favicon = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(url.hostname)}&sz=128`;
+      setLinkForm(form => ({ ...form, url: url.href, icon: favicon }));
+      showToast("ok", "فاوآیکون برای این لینک تنظیم شد");
+    } catch {
+      showToast("error", "آدرس وارد شده معتبر نیست");
+    }
+  };
+
+  const saveSettings = async () => {
+    setSettingsSaving(true);
+    await fetch("/api/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(siteSettings) });
+    setSettingsSaving(false); setSettingsSaved(true); setTimeout(() => setSettingsSaved(false), 2500);
+  };
+
+  const saveSecuritySettings = async () => {
+    if (!secForm.current_password) { setSecMsg({ type: "error", text: "رمز فعلی الزامی است" }); return; }
+    if (secForm.new_password && secForm.new_password !== secForm.confirm_password) { setSecMsg({ type: "error", text: "رمز جدید و تکرار آن یکسان نیستند" }); return; }
+    setSecSaving(true);
+    const res = await fetch("/api/settings", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ _changePassword: true, current_password: secForm.current_password, new_username: secForm.new_username, new_password: secForm.new_password }),
+    });
+    setSecSaving(false);
+    if (res.ok) {
+      setSecMsg({ type: "ok", text: "تنظیمات امنیتی ذخیره شد" });
+      setSecForm({ current_password: "", new_username: "", new_password: "", confirm_password: "" });
+    } else {
+      const d = await res.json();
+      setSecMsg({ type: "error", text: d.error || "خطا در ذخیره" });
+    }
+  };
+
+  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => setSiteSettings(s => ({ ...s, logo_url: ev.target?.result as string }));
+    reader.readAsDataURL(file);
+  };
+
+>>>>>>> 1f88c33 (feat(favorite): added favorite link feature and fixed some issues)
+  useEffect(() => {
+    const stored = window.localStorage.getItem("hobito_admin_user");
+    if (!stored) {
+      router.replace("/admin/login");
+      return;
+    }
+    try {
+      const user = JSON.parse(stored) as AdminUser;
+      setCurrentUser(user);
+      setActiveTab(firstTabForRole(user.role));
+    } catch {
+      window.localStorage.removeItem("hobito_admin_user");
+      router.replace("/admin/login");
+      return;
+    } finally {
+      setAuthChecked(true);
+    }
+  }, [router]);
+
+  useEffect(() => {
+    fetch("/api/admin-users")
+      .then(r => r.json())
+      .then((data: AdminUser[]) => setAdminUsers(data))
+      .catch(() => showToast("error", "خطا در دریافت کاربران"));
+  }, [showToast]);
+
+  useEffect(() => {
+    if (currentUser && !canAccessTab(currentUser.role, activeTab)) {
+      setActiveTab(firstTabForRole(currentUser.role));
+    }
+  }, [activeTab, currentUser]);
 
   useEffect(() => {
     setLoadingLinks(true);
@@ -230,15 +374,53 @@ export default function AdminPage() {
   };
 
   const handleDeleteCategory = async (id: string) => {
-    if (!confirm("آیا از حذف این دسته‌بندی مطمئن هستید؟")) return;
-    await fetch("/api/categories", {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id }),
+    askConfirm({
+      title: "حذف دسته‌بندی",
+      text: "آیا از حذف این دسته‌بندی مطمئن هستید؟",
+      actionText: "حذف",
+      onConfirm: async () => {
+        await fetch("/api/categories", {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id }),
+        });
+        setCategories(cats => cats.filter(c => c.id !== id));
+        showToast("ok", "دسته‌بندی حذف شد");
+      },
     });
-    setCategories(cats => cats.filter(c => c.id !== id));
   };
 
+<<<<<<< HEAD
+=======
+  const approvePending = async (id: string) => {
+    const res = await fetch("/api/suggestions", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, status: "approved", category_id: approveCatId }) });
+    if (!res.ok) {
+      showToast("error", "خطا در تایید پیشنهاد");
+      return;
+    }
+    const data = await res.json() as { suggestion: PendingLink; link?: LinkItem | null };
+    setPendingLinks(prev => prev.map(p => p.id === id ? { ...p, status: "approved" } : p));
+    if (data.link) setLinks(ls => [...ls, data.link as LinkItem]);
+    setApprovingId(null); setApproveCatId("");
+    showToast("ok", "پیشنهاد تایید و به لینک‌ها اضافه شد");
+  };
+  const rejectPending = async (id: string) => {
+    setPendingLinks(prev => prev.map(p => p.id === id ? { ...p, status: "rejected" } : p));
+    await fetch("/api/suggestions", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, status: "rejected" }) });
+    showToast("info", "پیشنهاد رد شد");
+  };
+  const deletePending = async (id: string) => {
+    setPendingLinks(prev => prev.filter(p => p.id !== id));
+    await fetch("/api/suggestions", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
+    showToast("ok", "پیشنهاد حذف شد");
+  };
+  const deleteAdRequest = async (id: string) => {
+    setAdRequests(prev => prev.filter(r => r.id !== id));
+    await fetch("/api/ad-requests", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
+    showToast("ok", "درخواست حذف شد");
+  };
+
+>>>>>>> 1f88c33 (feat(favorite): added favorite link feature and fixed some issues)
   const saveLinkItem = async () => {
     if (!linkForm.title.trim() || !linkForm.url.trim() || !linkForm.category_id) {
       setLinkFormMsg({ type: "error", text: "عنوان، آدرس و دسته‌بندی الزامی است" });
@@ -281,13 +463,20 @@ export default function AdminPage() {
   };
 
   const handleDeleteLink = async (id: string) => {
-    if (!confirm("آیا از حذف این لینک مطمئن هستید؟")) return;
-    await fetch("/api/links", {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id }),
+    askConfirm({
+      title: "حذف لینک",
+      text: "آیا از حذف این لینک مطمئن هستید؟",
+      actionText: "حذف",
+      onConfirm: async () => {
+        await fetch("/api/links", {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id }),
+        });
+        setLinks(ls => ls.filter(l => l.id !== id));
+        showToast("ok", "لینک حذف شد");
+      },
     });
-    setLinks(ls => ls.filter(l => l.id !== id));
   };
 
   const toggleCollapse = (catId: string) => {
@@ -306,7 +495,7 @@ export default function AdminPage() {
       url: link.url,
       category_id: link.category_id,
       sort_order: link.sort_order,
-      icon: "",
+      icon: link.icon ?? "",
       description: link.description ?? "",
       is_pinned: !!link.is_pinned,
       pin_label: link.pin_label ?? "",
@@ -335,38 +524,81 @@ export default function AdminPage() {
     setShowUserForm(true);
   };
 
-  const saveUser = () => {
+  const saveUser = async () => {
     if (!userForm.username.trim() || (!editingUser && !userForm.password.trim())) {
       setUserFormMsg({ type: "error", text: "نام کاربری و رمز عبور الزامی است" });
       return;
     }
 
     if (editingUser) {
-      setAdminUsers((users) => users.map((user) => user.id === editingUser.id ? { ...user, username: userForm.username.trim(), role: userForm.role } : user));
+      const res = await fetch("/api/admin-users", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: editingUser.id, username: userForm.username.trim(), password: userForm.password, role: userForm.role }),
+      });
+      if (!res.ok) {
+        const data = await res.json();
+        setUserFormMsg({ type: "error", text: data.error || "خطا در ذخیره کاربر" });
+        return;
+      }
+      const updated = await res.json() as AdminUser;
+      setAdminUsers((users) => users.map((user) => user.id === editingUser.id ? updated : user));
       setUserFormMsg({ type: "ok", text: "تغییرات ذخیره شد" });
+      showToast("ok", "کاربر ذخیره شد");
       return;
     }
 
-    setAdminUsers((users) => [
-      ...users,
-      {
-        id: Date.now(),
-        username: userForm.username.trim(),
-        role: userForm.role,
-      },
-    ]);
+    const res = await fetch("/api/admin-users", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: userForm.username.trim(), password: userForm.password, role: userForm.role }),
+    });
+    if (!res.ok) {
+      const data = await res.json();
+      setUserFormMsg({ type: "error", text: data.error || "خطا در ایجاد کاربر" });
+      return;
+    }
+    const created = await res.json() as AdminUser;
+    setAdminUsers((users) => [...users, created]);
     setUserFormMsg({ type: "ok", text: "کاربر جدید اضافه شد" });
+    showToast("ok", "کاربر جدید اضافه شد");
     setTimeout(() => setShowUserForm(false), 500);
   };
 
   const deleteUser = (id: number) => {
-    setAdminUsers((users) => users.filter((user) => user.id !== id));
+    if (id === 1) {
+      showToast("error", "مدیر اصلی از این بخش حذف نمی‌شود");
+      return;
+    }
+    askConfirm({
+      title: "حذف کاربر",
+      text: "آیا از حذف این کاربر مطمئن هستید؟",
+      actionText: "حذف",
+      onConfirm: async () => {
+        await fetch("/api/admin-users", {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id }),
+        });
+        setAdminUsers((users) => users.filter((user) => user.id !== id));
+        showToast("ok", "کاربر حذف شد");
+      },
+    });
   };
 
   const lq = linkSearch.trim().toLowerCase();
+  const visibleTabs = currentUser ? TABS.filter(tab => canAccessTab(currentUser.role, tab.id)) : [];
+
+  if (!authChecked || !currentUser) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center text-xs text-gray-500" dir="rtl">
+        در حال بررسی دسترسی...
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-gray-50" dir="rtl" style={{ fontFamily: "Vazir, Tahoma, sans-serif" }}>
+    <div className="admin-panel min-h-screen bg-gray-50" dir="rtl" style={{ fontFamily: "Vazir, Tahoma, sans-serif" }}>
       {/* Topbar */}
       <div className="bg-white border-b border-gray-100 px-5 py-3 flex items-center justify-between sticky top-0 z-50">
         <div className="flex items-center gap-3">
@@ -382,7 +614,7 @@ export default function AdminPage() {
             مشاهده سایت
           </Link>
         </div>
-        <button className="text-xs text-gray-400 hover:text-red-500 transition">
+        <button onClick={logout} className="text-xs text-gray-400 hover:text-red-500 transition">
           خروج
         </button>
       </div>
@@ -394,13 +626,13 @@ export default function AdminPage() {
             className="text-[11px] px-2.5 py-1 rounded-full font-medium"
             style={{ background: "#e11d4815", color: "#e11d48" }}
           >
-            مدیر کل
+            {ROLE_LABELS[currentUser.role]}
           </span>
         </div>
 
         {/* Tabs */}
         <div className="flex gap-1.5 mb-5 bg-white border border-gray-100 rounded-xl p-1 w-fit flex-wrap">
-          {TABS.map(tab => (
+          {visibleTabs.map(tab => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
@@ -527,10 +759,14 @@ export default function AdminPage() {
                                   >
                                     <div className="flex items-center gap-2">
                                       <span
-                                        className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 text-xs font-bold"
+                                        className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 text-xs font-bold overflow-hidden"
                                         style={{ backgroundColor: cat.color + "15", color: cat.color }}
                                       >
-                                        {link.title.charAt(0)}
+                                        {link.icon?.startsWith("http") || link.icon?.startsWith("data:") ? (
+                                          <img src={link.icon} alt="" className="w-5 h-5 object-contain" />
+                                        ) : (
+                                          link.icon || link.title.charAt(0)
+                                        )}
                                       </span>
                                       <div className="flex-1" />
                                       {isPinned && (
@@ -752,8 +988,8 @@ export default function AdminPage() {
 
       {/* Link Form Modal */}
       {showLinkForm && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4 overflow-y-auto" onClick={() => setShowLinkForm(false)}>
-          <div className="bg-white rounded-2xl p-5 w-full max-w-md my-8" onClick={e => e.stopPropagation()}>
+        <div className="fixed inset-0 bg-black/40 flex items-start justify-center z-50 p-4 overflow-y-auto" onClick={() => setShowLinkForm(false)}>
+          <div className="bg-white rounded-2xl p-5 w-full max-w-md my-4 max-h-[calc(100vh-2rem)] overflow-y-auto" onClick={e => e.stopPropagation()}>
             <h3 className="text-sm font-bold mb-4 text-gray-800">{editingLink ? "ویرایش لینک" : "لینک جدید"}</h3>
             <div className="space-y-3">
               <div>
@@ -780,6 +1016,7 @@ export default function AdminPage() {
                   <button
                     type="button"
                     disabled={!linkForm.url}
+                    onClick={generateFavicon}
                     title="دریافت فاوآیکون از سایت"
                     className="px-3 py-2.5 rounded-xl border border-gray-200 text-xs text-gray-500 hover:border-rose-300 hover:text-rose-500 transition disabled:opacity-40 flex items-center gap-1.5 shrink-0"
                   >
@@ -814,10 +1051,11 @@ export default function AdminPage() {
                 <label className="block text-xs text-gray-500 mb-1">آیکون</label>
                 <button
                   type="button"
+                  onClick={generateFavicon}
                   className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm flex items-center gap-2 hover:border-rose-300 transition"
                 >
                   <span className="w-6 h-6 flex items-center justify-center text-gray-400 shrink-0 text-xs">
-                    {linkForm.icon || "—"}
+                    {linkForm.icon.startsWith("http") ? <img src={linkForm.icon} alt="" className="w-5 h-5 object-contain" /> : linkForm.icon || "—"}
                   </span>
                   <span className="text-gray-400 text-xs">{linkForm.icon ? linkForm.icon : "انتخاب نشده"}</span>
                   <span className="mr-auto text-xs text-gray-400 shrink-0">انتخاب ←</span>
@@ -1126,6 +1364,49 @@ export default function AdminPage() {
           </div>
         </div>
       )}
+
+      {confirmDialog && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[60] p-4" onClick={() => setConfirmDialog(null)}>
+          <div className="bg-white rounded-2xl p-5 w-full max-w-sm shadow-xl" onClick={e => e.stopPropagation()}>
+            <h3 className="text-sm font-bold text-gray-800 mb-2">{confirmDialog.title}</h3>
+            <p className="text-xs text-gray-500 leading-6 mb-5">{confirmDialog.text}</p>
+            <div className="flex gap-2">
+              <button
+                onClick={async () => {
+                  const action = confirmDialog.onConfirm;
+                  setConfirmDialog(null);
+                  await action();
+                }}
+                className="flex-1 py-2.5 bg-rose-500 text-white rounded-xl text-sm font-medium hover:bg-rose-600 transition"
+              >
+                {confirmDialog.actionText}
+              </button>
+              <button
+                onClick={() => setConfirmDialog(null)}
+                className="flex-1 py-2.5 bg-gray-100 text-gray-600 rounded-xl text-sm hover:bg-gray-200 transition"
+              >
+                انصراف
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="fixed top-4 left-4 z-[70] space-y-2 w-[min(22rem,calc(100vw-2rem))]">
+        {toasts.map(toast => {
+          const color = toast.type === "ok" ? "emerald" : toast.type === "error" ? "rose" : "blue";
+          return (
+            <div
+              key={toast.id}
+              className={`rounded-2xl border bg-white px-4 py-3 text-xs shadow-lg ${
+                color === "emerald" ? "border-emerald-100 text-emerald-700" : color === "rose" ? "border-rose-100 text-rose-600" : "border-blue-100 text-blue-600"
+              }`}
+            >
+              {toast.text}
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
