@@ -30,9 +30,19 @@ export function SuggestionModal({ categories, onClose, themeColor }: SuggestionM
 
     setLoading(true);
     setError("");
-    await new Promise((resolve) => setTimeout(resolve, 650));
-    setLoading(false);
-    setDone(true);
+    try {
+      const res = await fetch("/api/suggestions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      if (!res.ok) throw new Error();
+      setDone(true);
+    } catch {
+      setError("خطا در ارسال. لطفاً دوباره تلاش کنید");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

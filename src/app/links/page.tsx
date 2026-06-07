@@ -1,17 +1,22 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useState, useEffect, type CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { type LinkItem, useLinks } from "@/contexts/LinksContext";
 import { AdModal } from "@/components/AdModal";
 import { SuggestionModal } from "@/components/SuggestionModal";
 
-const PRIMARY = "#e11d48";
-
 export default function LinksPage() {
   const { categories, loading } = useLinks();
   const [darkMode, setDarkMode] = useState(false);
+  const [settings, setSettings] = useState({ site_name: "Hobito", site_subtitle: "مجموعه لینک‌های ایرانی", theme_color: "#e11d48", logo_url: "", contact_email: "" });
+
+  useEffect(() => {
+    fetch("/api/settings").then(r => r.json()).then(s => setSettings(prev => ({ ...prev, ...s }))).catch(() => {});
+  }, []);
+
+  const PRIMARY = settings.theme_color || "#e11d48";
   const [searchQuery, setSearchQuery] = useState("");
   const [showAdModal, setShowAdModal] = useState(false);
   const [showSuggestionModal, setShowSuggestionModal] = useState(false);
@@ -139,51 +144,25 @@ export default function LinksPage() {
         <div className="max-w-[88%] mx-auto px-4 py-4 flex items-center gap-4 flex-wrap relative">
           {/* Logo + Name */}
           <div className="flex items-center gap-2.5 shrink-0">
-            <svg
-              width="38"
-              height="38"
-              viewBox="0 0 64 64"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <rect width="64" height="64" rx="16" fill={PRIMARY} />
-              <path
-                d="M28 22 L22 22 C16.48 22 12 26.48 12 32 C12 37.52 16.48 42 22 42 L28 42"
-                stroke="#fff"
-                strokeWidth="4.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M36 22 L42 22 C47.52 22 52 26.48 52 32 C52 37.52 47.52 42 42 42 L36 42"
-                stroke="#fff"
-                strokeWidth="4.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <line
-                x1="24"
-                y1="32"
-                x2="40"
-                y2="32"
-                stroke="#fff"
-                strokeWidth="4.5"
-                strokeLinecap="round"
-              />
-            </svg>
+            {settings.logo_url ? (
+              <img src={settings.logo_url} alt="logo" className="w-10 h-10 rounded-2xl object-contain" style={{ background: PRIMARY + "15" }} />
+            ) : (
+              <svg width="38" height="38" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="64" height="64" rx="16" fill={PRIMARY} />
+                <path d="M28 22 L22 22 C16.48 22 12 26.48 12 32 C12 37.52 16.48 42 22 42 L28 42" stroke="#fff" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round"/>
+                <path d="M36 22 L42 22 C47.52 22 52 26.48 52 32 C52 37.52 47.52 42 42 42 L36 42" stroke="#fff" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round"/>
+                <line x1="24" y1="32" x2="40" y2="32" stroke="#fff" strokeWidth="4.5" strokeLinecap="round"/>
+              </svg>
+            )}
             <div>
-              <div
-                className="font-bold text-base leading-tight"
-                style={{ color: text }}
-              >
-                همیار لینک
+              <div className="font-bold text-base leading-tight" style={{ color: text }}>
+                {settings.site_name}
               </div>
-              <div
-                className="text-[10px] leading-tight"
-                style={{ color: textMuted }}
-              >
-                در دوران قطعی اینترنت بین الملل
-              </div>
+              {settings.site_subtitle && (
+                <div className="text-[10px] leading-tight" style={{ color: textMuted }}>
+                  {settings.site_subtitle}
+                </div>
+              )}
             </div>
           </div>
 
@@ -547,59 +526,30 @@ export default function LinksPage() {
             {/* Brand */}
             <div className="flex-1">
               <div className="flex items-center gap-3 mb-3">
-                <svg
-                  width="38"
-                  height="38"
-                  viewBox="0 0 64 64"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <rect
-                    width="64"
-                    height="64"
-                    rx="16"
-                    fill={darkMode ? "#ffffff" : "#111827"}
-                  />
-                  <path
-                    d="M28 22 L22 22 C16.48 22 12 26.48 12 32 C12 37.52 16.48 42 22 42 L28 42"
-                    stroke={darkMode ? "#111827" : "#ffffff"}
-                    strokeWidth="4.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="M36 22 L42 22 C47.52 22 52 26.48 52 32 C52 37.52 47.52 42 42 42 L36 42"
-                    stroke={darkMode ? "#111827" : "#ffffff"}
-                    strokeWidth="4.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <line
-                    x1="24"
-                    y1="32"
-                    x2="40"
-                    y2="32"
-                    stroke={darkMode ? "#111827" : "#ffffff"}
-                    strokeWidth="4.5"
-                    strokeLinecap="round"
-                  />
-                </svg>
+                {settings.logo_url ? (
+                  <img src={settings.logo_url} alt="logo" className="w-10 h-10 rounded-2xl object-contain" style={{ background: PRIMARY + "15" }} />
+                ) : (
+                  <svg width="38" height="38" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="64" height="64" rx="16" fill={darkMode ? "#ffffff" : "#111827"}/>
+                    <path d="M28 22 L22 22 C16.48 22 12 26.48 12 32 C12 37.52 16.48 42 22 42 L28 42" stroke={darkMode ? "#111827" : "#ffffff"} strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round"/>
+                    <path d="M36 22 L42 22 C47.52 22 52 26.48 52 32 C52 37.52 47.52 42 42 42 L36 42" stroke={darkMode ? "#111827" : "#ffffff"} strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round"/>
+                    <line x1="24" y1="32" x2="40" y2="32" stroke={darkMode ? "#111827" : "#ffffff"} strokeWidth="4.5" strokeLinecap="round"/>
+                  </svg>
+                )}
                 <div>
                   <div className="font-bold text-sm" style={{ color: text }}>
-                    همیار لینک
+                    {settings.site_name}
                   </div>
-                  <div className="text-[11px]" style={{ color: textMuted }}>
-                    در دوران قطعی اینترنت
-                  </div>
+                  {settings.site_subtitle && (
+                    <div className="text-[11px]" style={{ color: textMuted }}>{settings.site_subtitle}</div>
+                  )}
                 </div>
               </div>
-              <p
-                className="text-xs leading-relaxed max-w-xs"
-                style={{ color: textMuted }}
-              >
-                مجموعه‌ای از لینک‌های کاربردی برای استفاده در زمان قطعی اینترنت
-                و فیلترینگ
-              </p>
+              {settings.contact_email && (
+                <a href={`mailto:${settings.contact_email}`} className="text-xs" style={{ color: textMuted }} dir="ltr">
+                  {settings.contact_email}
+                </a>
+              )}
             </div>
 
             {/* Quick links */}
@@ -678,10 +628,10 @@ export default function LinksPage() {
         <div className="border-t" style={{ borderColor: border }}>
           <div className="max-w-[88%] mx-auto px-4 py-3 flex items-center justify-between">
             <span className="text-[11px]" style={{ color: textFaint }}>
-              © {new Date().getFullYear()} همیار لینک
+              © {new Date().getFullYear()} {settings.site_name}
             </span>
             <a
-              href="/admin"
+              href="/admin/login"
               className="text-[11px] transition hover:opacity-70"
               style={{ color: textFaint }}
             >
