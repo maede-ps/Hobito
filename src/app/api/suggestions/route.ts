@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
+import { createLink } from "@/lib/db";
 
 const FILE = path.join(process.cwd(), "data", "suggestions.json");
 
@@ -42,13 +43,36 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PUT(req: NextRequest) {
-  const { id, status } = await req.json();
+  const { id, status, category_id } = await req.json();
   const list = read();
   const idx = list.findIndex(s => s.id === id);
   if (idx === -1) return NextResponse.json({ error: "not found" }, { status: 404 });
+  let createdLink = null;
+  if (status === "approved" && list[idx].status !== "approved") {
+    if (!category_id) return NextResponse.json({ error: "category_id required" }, { status: 400 });
+    const suggestion = list[idx];
+    const linkUrl = /^https?:\/\//i.test(suggestion.url) ? suggestion.url : `https://${suggestion.url}`;
+    const link = {
+      category_id,
+      title: suggestion.title,
+      url: linkUrl,
+      description: suggestion.description ?? "",
+      is_pinned: 0,
+      pin_label: "",
+      has_offer: 0,
+      offer_text: "",
+      offer_code: "",
+      offer_type: "code",
+      sort_order: 0,
+      socials: {},
+      icon: "",
+    };
+    const linkId = createLink(link);
+    createdLink = { id: linkId, ...link, created_at: new Date().toISOString() };
+  }
   list[idx].status = status;
   write(list);
-  return NextResponse.json(list[idx]);
+  return NextResponse.json({ suggestion: list[idx], link: createdLink });
 }
 
 export async function DELETE(req: NextRequest) {

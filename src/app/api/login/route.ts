@@ -1,15 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
-import fs from "fs";
-import path from "path";
-
-const FILE = path.join(process.cwd(), "data", "settings.json");
+import { readSettings } from "@/lib/adminAuth";
 
 export async function POST(req: NextRequest) {
   const { username, password } = await req.json();
-  try {
-    const s = JSON.parse(fs.readFileSync(FILE, "utf-8"));
-    if (username === s.admin_username && password === s.admin_password)
-      return NextResponse.json({ ok: true });
-  } catch {}
+  const settings = readSettings();
+  if (username === settings.admin_username && password === settings.admin_password) {
+    return NextResponse.json({ ok: true, user: { id: 1, username, role: "superadmin" } });
+  }
+  const user = settings.admin_users.find(admin => admin.username === username && admin.password === password);
+  if (user) {
+    const publicUser = { id: user.id, username: user.username, role: user.role };
+    return NextResponse.json({ ok: true, user: publicUser });
+  }
   return NextResponse.json({ error: "نام کاربری یا رمز عبور اشتباه است" }, { status: 401 });
 }

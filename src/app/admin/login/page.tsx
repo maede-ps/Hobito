@@ -24,6 +24,8 @@ export default function AdminLoginPage() {
         body: JSON.stringify({ username: username.trim(), password }),
       });
       if (res.ok) {
+        const data = await res.json();
+        window.localStorage.setItem("hobito_admin_user", JSON.stringify(data.user));
         router.push("/admin");
       } else {
         const d = await res.json();

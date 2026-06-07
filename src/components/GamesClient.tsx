@@ -46,7 +46,7 @@ export default function GamesClient({ games }: { games: Game[] }) {
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-10">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">
-            🎮 ۶ بازی چالش‌برانگیز
+            🎮 5 بازی چالش‌برانگیز
           </h1>
 
           <p className="inline-block px-5 py-2 rounded-full bg-white/10 text-slate-300 text-sm">

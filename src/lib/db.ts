@@ -117,9 +117,9 @@ function writeLinks(links: LinkRecord[]): void {
   fs.writeFileSync(LINKS_FILE, JSON.stringify(links, null, 2), 'utf-8');
 }
 
-// admin list — no icons (keeps response small ~105KB)
-export function getLinks(): Omit<LinkRecord, 'icon'>[] {
-  return readLinks().map(({ icon: _icon, ...rest }) => rest);
+// admin list
+export function getLinks(): LinkRecord[] {
+  return readLinks();
 }
 
 // public page — includes icons so favicons render
@@ -127,19 +127,19 @@ export function getLinksPublic(): LinkRecord[] {
   return readLinks();
 }
 
-export function createLink(data: Omit<LinkRecord, 'id' | 'created_at' | 'icon'>): string {
+export function createLink(data: Omit<LinkRecord, 'id' | 'created_at'>): string {
   const links = readLinks();
   const id = `link-${crypto.randomUUID().slice(0, 8)}`;
-  links.push({ id, ...data, icon: '', created_at: new Date().toISOString() });
+  links.push({ id, ...data, icon: data.icon ?? '', created_at: new Date().toISOString() });
   writeLinks(links);
   return id;
 }
 
-export function updateLink(id: string, data: Partial<Omit<LinkRecord, 'id' | 'created_at' | 'icon'>>): boolean {
+export function updateLink(id: string, data: Partial<Omit<LinkRecord, 'id' | 'created_at'>>): boolean {
   const links = readLinks();
   const idx = links.findIndex(l => l.id === id);
   if (idx === -1) return false;
-  links[idx] = { ...links[idx], ...data, id, created_at: links[idx].created_at, icon: links[idx].icon };
+  links[idx] = { ...links[idx], ...data, id, created_at: links[idx].created_at };
   writeLinks(links);
   return true;
 }

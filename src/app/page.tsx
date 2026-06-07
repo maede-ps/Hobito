@@ -26,7 +26,7 @@ export default function HomePage() {
 
           <div className="mt-8 grid max-w-2xl gap-3 sm:grid-cols-3">
             {[
-              ["۶", "بازی در لیست"],
+              ["5", "بازی در لیست"],
               ["🔗", "هاب لینک‌ها"],
               ["RTL", "طراحی فارسی"],
             ].map(([value, label]) => (
@@ -44,8 +44,19 @@ export default function HomePage() {
             onClick={() => setShowAdModal(true)}
             className="mt-6 flex items-center gap-2 rounded-xl border border-blue-400/20 bg-blue-500/10 px-4 py-2.5 text-sm font-medium text-blue-200 transition hover:bg-blue-500/20 hover:border-blue-400/40"
           >
-            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
+            <svg
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"
+              />
             </svg>
             همکاری تبلیغاتی
           </button>
@@ -62,10 +73,22 @@ export default function HomePage() {
             </div>
             <div className="flex-1">
               <div className="text-lg font-black">بازیدون</div>
-              <div className="text-sm text-slate-400">شطرنج، دوز، اسم فامیل، حدس عدد و بیشتر</div>
+              <div className="text-sm text-slate-400">
+                شطرنج، دوز، اسم فامیل، حدس عدد و بیشتر
+              </div>
             </div>
-            <svg className="w-5 h-5 text-blue-400 opacity-60 group-hover:opacity-100 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+            <svg
+              className="w-5 h-5 text-blue-400 opacity-60 group-hover:opacity-100 transition"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M15 19l-7-7 7-7"
+              />
             </svg>
           </Link>
 
@@ -79,10 +102,22 @@ export default function HomePage() {
             </div>
             <div className="flex-1">
               <div className="text-lg font-black">لینکدون</div>
-              <div className="text-sm text-slate-400">مجموعه لینک‌های کاربردی دسته‌بندی‌شده</div>
+              <div className="text-sm text-slate-400">
+                مجموعه لینک‌های کاربردی دسته‌بندی‌شده
+              </div>
             </div>
-            <svg className="w-5 h-5 text-rose-400 opacity-60 group-hover:opacity-100 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+            <svg
+              className="w-5 h-5 text-rose-400 opacity-60 group-hover:opacity-100 transition"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M15 19l-7-7 7-7"
+              />
             </svg>
           </Link>
         </section>

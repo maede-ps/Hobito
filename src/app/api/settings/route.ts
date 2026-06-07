@@ -1,34 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
-import fs from "fs";
-import path from "path";
-
-const FILE = path.join(process.cwd(), "data", "settings.json");
-
-type Settings = {
-  site_name: string; site_subtitle: string; contact_email: string;
-  theme_color: string; logo_url: string;
-  admin_username: string; admin_password: string;
-};
-
-const DEFAULTS: Settings = {
-  site_name: "Hobito", site_subtitle: "", contact_email: "",
-  theme_color: "#e11d48", logo_url: "",
-  admin_username: "admin", admin_password: "admin123",
-};
-
-function read(): Settings {
-  try { return { ...DEFAULTS, ...JSON.parse(fs.readFileSync(FILE, "utf-8")) }; }
-  catch { return DEFAULTS; }
-}
+import { readSettings, writeSettings } from "@/lib/adminAuth";
 
 export async function GET() {
-  const { admin_password: _, admin_username: __, ...pub } = read();
+  const settings = readSettings();
+  const pub = {
+    site_name: settings.site_name,
+    site_subtitle: settings.site_subtitle,
+    contact_email: settings.contact_email,
+    theme_color: settings.theme_color,
+    logo_url: settings.logo_url,
+  };
   return NextResponse.json(pub);
 }
 
 export async function PUT(req: NextRequest) {
   const body = await req.json();
-  const current = read();
+  const current = readSettings();
 
   // password change: requires current_password, then updates credentials
   if (body._changePassword) {
@@ -39,14 +26,26 @@ export async function PUT(req: NextRequest) {
       ...(body.new_username?.trim() ? { admin_username: body.new_username.trim() } : {}),
       ...(body.new_password ? { admin_password: body.new_password } : {}),
     };
-    fs.writeFileSync(FILE, JSON.stringify(updated, null, 2), "utf-8");
+    writeSettings(updated);
     return NextResponse.json({ ok: true });
   }
 
   // regular settings update — never overwrite credentials via this path
-  const { admin_password: _p, admin_username: _u, _changePassword: _c, ...safe } = body;
+  const safe = {
+    site_name: body.site_name,
+    site_subtitle: body.site_subtitle,
+    contact_email: body.contact_email,
+    theme_color: body.theme_color,
+    logo_url: body.logo_url,
+  };
   const updated = { ...current, ...safe };
-  fs.writeFileSync(FILE, JSON.stringify(updated, null, 2), "utf-8");
-  const { admin_password: __, admin_username: ___, ...pub } = updated;
+  writeSettings(updated);
+  const pub = {
+    site_name: updated.site_name,
+    site_subtitle: updated.site_subtitle,
+    contact_email: updated.contact_email,
+    theme_color: updated.theme_color,
+    logo_url: updated.logo_url,
+  };
   return NextResponse.json(pub);
 }
