@@ -32,3 +32,19 @@ select,
 textarea {
   font: inherit;
 }
+
+.admin-panel input,
+.admin-panel select,
+.admin-panel textarea {
+  color: #1f2937;
+  background-color: #ffffff;
+}
+
+.admin-panel input::placeholder,
+.admin-panel textarea::placeholder {
+  color: #9ca3af;
+}
+
+.admin-panel option {
+  color: #1f2937;
+}

@@ -21,6 +21,7 @@ export async function POST(req: NextRequest) {
     offer_type: data.offer_type ?? 'code',
     sort_order: data.sort_order ?? 0,
     socials: data.socials ?? {},
+    icon: data.icon ?? '',
   });
   return NextResponse.json({ id }, { status: 201 });
 }
