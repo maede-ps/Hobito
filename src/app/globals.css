@@ -1,4 +1,3 @@
-@import url("https://cdn.jsdelivr.net/gh/rastikerdar/vazir-font@v30.1.0/dist/font-face.css");
 @import "tailwindcss";
 
 :root {
@@ -23,12 +22,5 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: "Vazir", "Segoe UI", Tahoma, sans-serif;
-}
-
-button,
-input,
-select,
-textarea {
-  font: inherit;
+  font-family: Arial, Helvetica, sans-serif;
 }
